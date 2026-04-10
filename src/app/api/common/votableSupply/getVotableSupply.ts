@@ -7,8 +7,15 @@ import {
   getLocalAgoraVotableSupply,
   isVibdaoLocalMode,
 } from "@/lib/vibdao/agoraAdapter";
+import { getDashboardSummary } from "@/lib/vibdao/data";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 async function getVotableSupply() {
+  if (isVibdaoLocalRuntimeEnabled()) {
+    const summary = await getDashboardSummary();
+    return summary.totalDonated || "0";
+  }
+
   if (isVibdaoLocalMode()) {
     return getLocalAgoraVotableSupply();
   }

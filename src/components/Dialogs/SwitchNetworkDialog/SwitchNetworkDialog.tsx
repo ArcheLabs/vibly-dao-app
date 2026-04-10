@@ -1,6 +1,6 @@
 import { useAccount, useSwitchChain } from "wagmi";
 import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Chain } from "viem/chains";
 import Image from "next/image";
 import Tenant from "@/lib/tenant/tenant";
@@ -14,7 +14,9 @@ export function SwitchNetwork({
 }) {
   const { ui } = Tenant.current();
   const { chain: connectedChain } = useAccount();
-  const { switchChain } = useSwitchChain();
+  const { switchChainAsync } = useSwitchChain();
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
 
   useEffect(() => {
     if (connectedChain?.id === chain.id) {
@@ -33,12 +35,29 @@ export function SwitchNetwork({
         variant="outline"
         className="font-bold"
         onClick={() => {
-          switchChain?.({ chainId: chain.id });
-          closeDialog();
+          setError(null);
+          setIsPending(true);
+          void switchChainAsync({ chainId: chain.id })
+            .catch((err) => {
+              const message =
+                err instanceof Error ? err.message : "Failed to switch network.";
+              setError(message);
+            })
+            .finally(() => {
+              setIsPending(false);
+            });
         }}
       >
-        Switch to {chain.name}
+        {isPending ? "Switching..." : `Switch to ${chain.name}`}
       </Button>
+      <Button
+        variant="ghost"
+        className="text-secondary"
+        onClick={closeDialog}
+      >
+        Dismiss
+      </Button>
+      {error ? <p className="text-sm text-negative">{error}</p> : null}
     </div>
   );
 }

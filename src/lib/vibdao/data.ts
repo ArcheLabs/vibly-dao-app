@@ -11,7 +11,9 @@ import {
   type TreasuryTransferRecord,
   type VoteRecord,
 } from './types';
-import { ensureAppSchema, query, pool } from './db';
+import { getActiveDeploymentFile } from './contracts';
+import { ensureAppSchema, query } from './db';
+import { parseEther } from 'viem';
 
 function serializeRecord<T extends Record<string, unknown>>(record: T): T {
   const entries = Object.entries(record).map(([key, value]) => {
@@ -43,6 +45,48 @@ function groupMetadataByProposal(metadata: ProposalMetadataRecord[]): Map<string
   return new Map(metadata.map((item) => [item.proposalId, item]));
 }
 
+function getDeploymentInitialFellows(): FellowRecord[] {
+  const deployment = getActiveDeploymentFile();
+  const initialFellows = deployment.params?.initialFellows ?? [];
+
+  return initialFellows.map((fellow) => {
+    const normalizedMember = fellow.member.toLowerCase();
+    const monthlySalary = parseEther(fellow.monthlySalary).toString();
+    return {
+      id: normalizedMember,
+      member: normalizedMember,
+      active: true,
+      monthlySalary,
+      ratePerBlockWad: '0',
+      lastAccruedBlock: null,
+      unclaimedAmount: '0',
+      claimableAmount: '0',
+      addedAtBlock: null,
+      removedAtBlock: null,
+      updatedAtBlock: null,
+      createdAt: new Date(0).toISOString(),
+      updatedAt: new Date(0).toISOString(),
+    };
+  });
+}
+
+function mergeInitialFellows(fellows: FellowRecord[]): FellowRecord[] {
+  const merged = new Map(
+    fellows.map((fellow) => [fellow.member.toLowerCase(), fellow] as const)
+  );
+
+  for (const fellow of getDeploymentInitialFellows()) {
+    if (!merged.has(fellow.member)) {
+      merged.set(fellow.member, fellow);
+    }
+  }
+
+  return [...merged.values()].sort((left, right) => {
+    if (left.active !== right.active) return left.active ? -1 : 1;
+    return right.updatedAt.localeCompare(left.updatedAt);
+  });
+}
+
 export async function getSyncState(): Promise<SyncState | null> {
   const rows = await query<SyncState>(`
     select
@@ -65,7 +109,6 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
   const [counts] = await query<{
     donationCount: string;
     proposalCount: string;
-    activeFellowCount: string;
     salaryClaimCount: string;
     treasuryTransferCount: string;
     totalDonated: string | null;
@@ -75,7 +118,6 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
     select
       (select count(*)::text from web3.donations) as "donationCount",
       (select count(*)::text from web3.proposals) as "proposalCount",
-      (select count(*)::text from web3.fellows where active = true) as "activeFellowCount",
       (select count(*)::text from web3.salary_claims) as "salaryClaimCount",
       (select count(*)::text from web3.treasury_transfers) as "treasuryTransferCount",
       (select coalesce(sum(amount), 0)::text from web3.donations) as "totalDonated",
@@ -83,10 +125,13 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
       (select coalesce(sum(amount), 0)::text from web3.treasury_transfers where transfer_type = 'salary') as "totalClaimedSalary"
   `);
 
+  const fellows = mergeInitialFellows(await getFellows());
+  const activeFellowCount = fellows.filter((fellow) => fellow.active).length;
+
   return {
     donationCount: Number(counts.donationCount),
     proposalCount: Number(counts.proposalCount),
-    activeFellowCount: Number(counts.activeFellowCount),
+    activeFellowCount,
     salaryClaimCount: Number(counts.salaryClaimCount),
     treasuryTransferCount: Number(counts.treasuryTransferCount),
     totalDonated: counts.totalDonated ?? '0',
@@ -180,7 +225,7 @@ export async function getFellows(): Promise<FellowRecord[]> {
     order by active desc, updated_at desc
   `);
 
-  return rows.map(serializeRecord);
+  return mergeInitialFellows(rows.map(serializeRecord));
 }
 
 export async function getSalaryClaims(limit = 20): Promise<SalaryClaimRecord[]> {
@@ -441,5 +486,5 @@ export async function getAddressDonations(address: string): Promise<DonationReco
 }
 
 export async function closePool(): Promise<void> {
-  await pool.end();
+  await getPool().end();
 }

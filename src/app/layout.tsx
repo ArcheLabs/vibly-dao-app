@@ -10,6 +10,8 @@ import { ForumPermissionsProvider } from "@/contexts/ForumPermissionsContext";
 import RecentlyReleasedBanner from "@/components/shared/RecentlyReleasedBanner";
 import { DevTenantProvider } from "@/contexts/DevTenantContext";
 import { TenantSwitcher } from "@/components/DevTools/TenantSwitcher";
+import { getVibdaoNetworkStatuses } from "@/lib/vibdao/availability";
+import type { Metadata } from "next";
 
 declare global {
   interface BigInt {
@@ -19,6 +21,12 @@ declare global {
 
 BigInt.prototype.toJSON = function (): string {
   return this.toString();
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_AGORA_BASE_URL || "http://localhost:3000"
+  ),
 };
 
 const defaults = {
@@ -51,6 +59,9 @@ export default async function RootLayout({
   const isVibdaoLocalMode = process.env.VIBDAO_LOCAL_MODE === "true";
   const { ui } = Tenant.current();
   const miradorWebApiKey = process.env.MIRADOR_WEB_API_KEY;
+  const vibdaoNetworkStatuses = isVibdaoLocalMode
+    ? await getVibdaoNetworkStatuses()
+    : [];
 
   const primary = ui?.customization?.primary || defaults.primary;
   const secondary = ui?.customization?.secondary || defaults.secondary;
@@ -118,7 +129,10 @@ export default async function RootLayout({
 
   const content = (
     <>
-      <Header isVibdaoLocalMode={isVibdaoLocalMode} />
+      <Header
+        isVibdaoLocalMode={isVibdaoLocalMode}
+        vibdaoNetworkStatuses={vibdaoNetworkStatuses}
+      />
       <div className="mx-auto max-w-[1280px] my-3 sm:my-4 px-3 sm:px-8">
         {!isVibdaoLocalMode && <RecentlyReleasedBanner />}
         {children}

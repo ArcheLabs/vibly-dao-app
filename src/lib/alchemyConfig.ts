@@ -9,6 +9,8 @@
  * and environment using NEXT_PUBLIC_AGORA_ENV.
  */
 
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
+
 /**
  * Get Alchemy API key based on execution context and environment.
  * Automatically detects if running in browser or server, and dev or prod.
@@ -21,6 +23,17 @@
  * This is the recommended function to use throughout the codebase.
  */
 export const getAlchemyId = (): string => {
+  if (isVibdaoLocalRuntimeEnabled()) {
+    const key =
+      process.env.NEXT_PUBLIC_ALCHEMY_ID ||
+      process.env.SERVERSIDE_ALCHEMY_ID_DEV ||
+      process.env.SERVERSIDE_ALCHEMY_ID_PROD;
+    if (!key) {
+      throw new Error("Alchemy is disabled for VibDAO runtime");
+    }
+    return key;
+  }
+
   // Check if running in browser
   if (typeof window !== "undefined") {
     const key = process.env.NEXT_PUBLIC_ALCHEMY_ID;

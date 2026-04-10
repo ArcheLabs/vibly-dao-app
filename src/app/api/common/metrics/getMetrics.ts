@@ -3,10 +3,21 @@ import { cache } from "react";
 import { IMembershipContract } from "@/lib/contracts/common/interfaces/IMembershipContract";
 import { getPublicClient } from "@/lib/viem";
 import { fetchVotableSupply } from "@/app/api/common/votableSupply/getVotableSupply";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
+import { getDashboardSummary } from "@/lib/vibdao/data";
 
 async function getMetrics() {
-  const { namespace, contracts, ui } = Tenant.current();
+  const { contracts, ui } = Tenant.current();
   try {
+    if (isVibdaoLocalRuntimeEnabled()) {
+      const summary = await getDashboardSummary();
+      const totalSupply = summary.totalDonated || "0";
+      return {
+        votableSupply: totalSupply,
+        totalSupply,
+      };
+    }
+
     const getTotalSupply = async () => {
       if (contracts.token.isERC20()) {
         return contracts.token.contract.totalSupply();

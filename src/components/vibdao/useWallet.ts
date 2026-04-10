@@ -1,10 +1,24 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { createPublicClient, createWalletClient, custom, defineChain, http } from 'viem';
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  defineChain,
+  http,
+} from "viem";
+import { useAccount, useSwitchChain, useWalletClient } from "wagmi";
+import { publicEnv } from "@/lib/vibdao/public-env";
+import {
+  getVibdaoNetworkProfile,
+  resolveVibdaoNetwork,
+} from "@/lib/vibdao/networks";
 
 type EthereumProvider = {
-  request(args: { method: string; params?: unknown[] | Record<string, unknown> }): Promise<unknown>;
+  request(args: {
+    method: string;
+    params?: unknown[] | Record<string, unknown>;
+  }): Promise<unknown>;
   on?(event: string, handler: (...args: unknown[]) => void): void;
   removeListener?(event: string, handler: (...args: unknown[]) => void): void;
 };
@@ -19,114 +33,195 @@ function toHexChainId(chainId: number): `0x${string}` {
   return `0x${chainId.toString(16)}`;
 }
 
+function getErrorCode(error: unknown): number | undefined {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    const code = (error as { code?: number }).code;
+    return typeof code === "number" ? code : undefined;
+  }
+  return undefined;
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return String(error);
+}
+
+function getCandidateRpcUrls(rpcUrl: string): string[] {
+  const urls = new Set([rpcUrl]);
+
+  if (rpcUrl.includes("127.0.0.1")) {
+    urls.add(rpcUrl.replace("127.0.0.1", "localhost"));
+  }
+
+  if (rpcUrl.includes("localhost")) {
+    urls.add(rpcUrl.replace("localhost", "127.0.0.1"));
+  }
+
+  return Array.from(urls);
+}
+
+function shouldTryAddChain(error: unknown): boolean {
+  const code = getErrorCode(error);
+  if (code === 4902) return true;
+
+  const message = getErrorMessage(error).toLowerCase();
+  return (
+    code === -32603 ||
+    code === -32000 ||
+    message.includes("unknown chain") ||
+    message.includes("unrecognized chain") ||
+    message.includes("chain not added") ||
+    message.includes("chain has not been added") ||
+    message.includes("does not have the chain") ||
+    message.includes("missing chain") ||
+    message.includes("unsupported chain")
+  );
+}
+
 export function createLocalChain(chainId: number, rpcUrl: string) {
+  const profile = getVibdaoNetworkProfile(
+    resolveVibdaoNetwork({
+      network: publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK,
+      deployment: process.env.NEXT_PUBLIC_VIBDAO_CONTRACTS_DEPLOYMENT,
+      localMode: publicEnv.NEXT_PUBLIC_VIBDAO_LOCAL_MODE,
+    }),
+    {
+      chainId,
+      chainName: publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_NAME,
+      rpcUrl,
+      nativeTokenSymbol: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
+    }
+  );
+
   return defineChain({
     id: chainId,
-    name: 'Vibly Local',
+    name: profile.chainName,
     nativeCurrency: {
-      name: 'Ethereum',
-      symbol: 'ETH',
+      name: profile.nativeTokenSymbol,
+      symbol: profile.nativeTokenSymbol,
       decimals: 18,
     },
     rpcUrls: {
       default: {
-        http: [rpcUrl],
+        http: getCandidateRpcUrls(rpcUrl),
       },
     },
   });
 }
 
 export function useWallet(chainId: number, rpcUrl: string) {
-  const [account, setAccount] = useState<string | null>(null);
-  const [currentChainId, setCurrentChainId] = useState<number | null>(null);
+  const { address, chainId: currentChainId } = useAccount();
+  const { switchChainAsync } = useSwitchChain();
+  const { data: walletClient } = useWalletClient({ chainId });
 
-  useEffect(() => {
-    const provider = window.ethereum;
-    if (!provider) return;
+  const ensureTargetChain = async (provider: EthereumProvider) => {
+    const targetChainHex = toHexChainId(chainId);
+    const currentChainHex = (await provider.request({
+      method: "eth_chainId",
+    })) as string;
 
-    const refresh = async () => {
-      const [accounts, chainHex] = await Promise.all([
-        provider.request({ method: 'eth_accounts' }) as Promise<string[]>,
-        provider.request({ method: 'eth_chainId' }) as Promise<string>,
-      ]);
-      setAccount(accounts[0] ?? null);
-      setCurrentChainId(Number.parseInt(chainHex, 16));
-    };
+    if (currentChainHex === targetChainHex) {
+      return;
+    }
 
-    const handleAccountsChanged = (...args: unknown[]) => {
-      const [accounts] = args as [string[]];
-      setAccount(accounts?.[0] ?? null);
-    };
+    try {
+      await provider.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: targetChainHex }],
+      });
+    } catch (err: unknown) {
+      if (!shouldTryAddChain(err)) {
+        throw err;
+      }
 
-    const handleChainChanged = (...args: unknown[]) => {
-      const [chainHex] = args as [string];
-      setCurrentChainId(Number.parseInt(chainHex, 16));
-    };
+      await provider.request({
+        method: "wallet_addEthereumChain",
+        params: [
+          {
+              chainId: targetChainHex,
+              chainName: publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_NAME,
+              nativeCurrency: {
+                name: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
+                symbol: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
+                decimals: 18,
+              },
+              rpcUrls: getCandidateRpcUrls(rpcUrl),
+              blockExplorerUrls: [],
+          },
+        ],
+      });
 
-    void refresh();
-    provider.on?.('accountsChanged', handleAccountsChanged);
-    provider.on?.('chainChanged', handleChainChanged);
+      const refreshedChainHex = (await provider.request({
+        method: "eth_chainId",
+      })) as string;
 
-    return () => {
-      provider.removeListener?.('accountsChanged', handleAccountsChanged);
-      provider.removeListener?.('chainChanged', handleChainChanged);
-    };
-  }, []);
+      if (refreshedChainHex !== targetChainHex) {
+        await provider.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: targetChainHex }],
+        });
+      }
+    }
+  };
 
   const connect = async () => {
     const provider = window.ethereum;
-    if (!provider) throw new Error('No injected wallet found');
+    if (!provider) throw new Error("No injected wallet found");
 
-    const accounts = (await provider.request({ method: 'eth_requestAccounts' })) as string[];
-    const chainHex = (await provider.request({ method: 'eth_chainId' })) as string;
-    setAccount(accounts[0] ?? null);
-    setCurrentChainId(Number.parseInt(chainHex, 16));
+    await provider.request({
+      method: "eth_requestAccounts",
+    });
+
+    await ensureTargetChain(provider);
   };
 
   const switchToTargetChain = async () => {
     const provider = window.ethereum;
-    if (!provider) throw new Error('No injected wallet found');
+    if (!provider) throw new Error("No injected wallet found");
 
-    const targetChainHex = toHexChainId(chainId);
+    try {
+      await switchChainAsync({ chainId });
+    } catch {
+      await ensureTargetChain(provider);
+    }
+  };
+
+  const disconnect = async () => {
+    const provider = window.ethereum;
+    if (!provider) throw new Error("No injected wallet found");
 
     try {
       await provider.request({
-        method: 'wallet_switchEthereumChain',
-        params: [{ chainId: targetChainHex }],
+        method: "wallet_revokePermissions",
+        params: [{ eth_accounts: {} }],
       });
     } catch {
-      await provider.request({
-        method: 'wallet_addEthereumChain',
-        params: [
-          {
-            chainId: targetChainHex,
-            chainName: 'Vibly Local',
-            nativeCurrency: {
-              name: 'Ethereum',
-              symbol: 'ETH',
-              decimals: 18,
-            },
-            rpcUrls: [rpcUrl],
-          },
-        ],
-      });
+      // Not every wallet supports revoking site permissions. We still clear
+      // local UI state so the app can return to a signed-out state.
     }
   };
 
   return {
-    account,
+    account: address ?? null,
     chainId: currentChainId,
-    hasProvider: typeof window !== 'undefined' && Boolean(window.ethereum),
+    walletClient,
+    hasProvider: typeof window !== "undefined" && Boolean(window.ethereum),
     isWrongChain: currentChainId != null && currentChainId !== chainId,
     connect,
     switchToTargetChain,
+    disconnect,
   };
 }
 
-export function getInjectedWalletClient(chainId: number, rpcUrl: string) {
-  if (!window.ethereum) throw new Error('No injected wallet found');
+export function getInjectedWalletClient(
+  chainId: number,
+  rpcUrl: string,
+  account?: `0x${string}` | null
+) {
+  if (!window.ethereum) throw new Error("No injected wallet found");
 
   return createWalletClient({
+    account: account ?? undefined,
     chain: createLocalChain(chainId, rpcUrl),
     transport: custom(window.ethereum),
   });

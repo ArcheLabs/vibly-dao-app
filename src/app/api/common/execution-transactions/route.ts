@@ -2,11 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { ExecutionTransaction } from "@/lib/types";
 import Tenant from "@/lib/tenant/tenant";
 import { prismaWeb3Client } from "@/app/lib/prisma";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
+    if (isVibdaoLocalRuntimeEnabled()) {
+      return NextResponse.json({ transactions: [] satisfies ExecutionTransaction[] });
+    }
+
     const { namespace } = Tenant.current();
     const url = new URL(request.url);
     const proposalId = url.searchParams.get("proposalId");

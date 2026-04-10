@@ -24,19 +24,45 @@ import {
   deriveTestnet,
 } from "@/lib/tenant/configs/contracts/derive";
 import Tenant from "@/lib/tenant/tenant";
+import {
+  getVibdaoChain,
+  VIBDAO_NETWORKS,
+} from "@/lib/vibdao/networks";
+import { publicEnv } from "@/lib/vibdao/public-env";
+
+const vibdaoLocalChain = getVibdaoChain(VIBDAO_NETWORKS.local);
+const vibdaoPaseoChain = getVibdaoChain(VIBDAO_NETWORKS.paseo);
+const vibdaoMainnetChain = getVibdaoChain(VIBDAO_NETWORKS.mainnet);
 
 export const getWalletClient = (chainId: number) => {
   let transport;
 
   const FORK_NODE_URL = process.env.NEXT_PUBLIC_FORK_NODE_URL;
+  const shouldUseForkNode =
+    Boolean(FORK_NODE_URL) && publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK === "local";
 
-  if (FORK_NODE_URL) {
+  if (shouldUseForkNode) {
     transport = http(FORK_NODE_URL);
   } else {
     transport = custom(window.ethereum!);
   }
 
   switch (chainId) {
+    case vibdaoLocalChain.id:
+      return createWalletClient({
+        chain: vibdaoLocalChain,
+        transport,
+      });
+    case vibdaoPaseoChain.id:
+      return createWalletClient({
+        chain: vibdaoPaseoChain,
+        transport,
+      });
+    case vibdaoMainnetChain.id:
+      return createWalletClient({
+        chain: vibdaoMainnetChain,
+        transport,
+      });
     case mainnet.id:
       return createWalletClient({
         chain: mainnet,
@@ -95,6 +121,12 @@ export const getWalletClient = (chainId: number) => {
 
 export const getChainById = (chainId: number): Chain | null => {
   switch (chainId) {
+    case vibdaoLocalChain.id:
+      return vibdaoLocalChain;
+    case vibdaoPaseoChain.id:
+      return vibdaoPaseoChain;
+    case vibdaoMainnetChain.id:
+      return vibdaoMainnetChain;
     case mainnet.id:
       return mainnet;
     case sepolia.id:

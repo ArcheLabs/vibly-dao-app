@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGrant } from "@/app/api/common/grants/getGrant";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 export const revalidate = 0;
+export const dynamic = "force-dynamic";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { grantSlug: string } }
 ) {
   try {
+    if (isVibdaoLocalRuntimeEnabled()) {
+      return NextResponse.json({ error: "Grant not found" }, { status: 404 });
+    }
+
     const grant = await getGrant(params.grantSlug);
 
     if (!grant) {

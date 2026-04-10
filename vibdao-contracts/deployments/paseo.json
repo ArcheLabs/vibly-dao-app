@@ -1,0 +1,64 @@
+{
+  "network": "paseo",
+  "chainId": 420420417,
+  "chainName": "Polkadot Hub TestNet",
+  "rpcUrl": "https://services.polkadothub-rpc.com/testnet",
+  "deployer": "0xd70594A6537efCaD18dc65ceA969b2D7BE1f5444",
+  "donationAssetType": "native",
+  "donationAssetAddress": "0x0000000000000000000000000000000000000000",
+  "donationAssetSymbol": "PAS",
+  "deploymentBlock": "7410221",
+  "MockDOT": null,
+  "TreasuryVault": "0xefDa683fe2c5B0b4A336FAE4A209F7c35B458d97",
+  "FellowshipPayroll": "0x627240C52FfD2119ca3B6c351Eee877ac3f8949D",
+  "VibTimelock": "0x5B063AD038e1dD80cB38eFd06cF9DCF401169DBF",
+  "VIBVotes": "0x2A3cbC6b5bcC4D44E2B732b1e627820074dEd367",
+  "VibGovernor": "0xfF83a4F5EdB0354D72faB4E01a65C9f10AA0d0eC",
+  "DonationController": "0x2BF41538264F883dE17743dd077B10bf3b0AA8fB",
+  "deployments": {
+    "TreasuryVault": {
+      "address": "0xefDa683fe2c5B0b4A336FAE4A209F7c35B458d97",
+      "txHash": "0xd6c6e15e1d68a0007e5e65f421763280c7923b81b2cdd4d1189de322367ccb5e",
+      "blockNumber": "7410221"
+    },
+    "FellowshipPayroll": {
+      "address": "0x627240C52FfD2119ca3B6c351Eee877ac3f8949D",
+      "txHash": "0x026333ef96a6eb8696139feb75c6c96cab6416e43c741677ac90a7016d3e4a9e",
+      "blockNumber": "7410226"
+    },
+    "VibTimelock": {
+      "address": "0x5B063AD038e1dD80cB38eFd06cF9DCF401169DBF",
+      "txHash": "0xc6d5e245bacb0ac93c236487a7dbc04f35b021c60d16c1e9ac297e79aa5048c4",
+      "blockNumber": "7410228"
+    },
+    "VIBVotes": {
+      "address": "0x2A3cbC6b5bcC4D44E2B732b1e627820074dEd367",
+      "txHash": "0x39c2800267087545f29b139a85cc4d64fd0c55c7a26e050e7e21eb81158c8447",
+      "blockNumber": "7410230"
+    },
+    "VibGovernor": {
+      "address": "0xfF83a4F5EdB0354D72faB4E01a65C9f10AA0d0eC",
+      "txHash": "0x5d116e28fcc9a4bf327adac99866051a57dadce257ef40c0a18a9d8bde02627e",
+      "blockNumber": "7410236"
+    },
+    "DonationController": {
+      "address": "0x2BF41538264F883dE17743dd077B10bf3b0AA8fB",
+      "txHash": "0x0b9398a05fe58becf4fb6de0367a893a68ce1cce47addb19722558a10f60f4ca",
+      "blockNumber": "7410233"
+    }
+  },
+  "params": {
+    "blocksPerMonth": "216000",
+    "votingDelay": "10",
+    "votingPeriod": "7200",
+    "proposalThreshold": "1000000000000000000",
+    "quorumNumerator": "10",
+    "minDelay": "600",
+    "initialFellows": [
+      {
+        "member": "0xd93Aeb569a955712b4f46982CE59d0dFb0Da2E5a",
+        "monthlySalary": "100"
+      }
+    ]
+  }
+}

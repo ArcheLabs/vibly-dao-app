@@ -1,9 +1,8 @@
 import PageHeader from "@/components/Layout/PageHeader/PageHeader";
 import { ClaimCard } from "@/components/vibdao/ClaimCard";
-import { DevChainControls } from "@/components/vibdao/DevChainControls";
 import { getClientContracts } from "@/lib/vibdao/contracts";
 import { getSalaryClaims } from "@/lib/vibdao/data";
-import { History } from "lucide-react";
+import { Coins, History } from "lucide-react";
 import {
   formatDate,
   formatTokenAmount,
@@ -17,6 +16,7 @@ export default async function ClaimPage() {
     Promise.resolve(getClientContracts()),
     getSalaryClaims(20),
   ]);
+  const salarySymbol = contracts.donationAsset.symbol;
 
   return (
     <main className="max-w-[76rem] mx-auto mt-10 px-4 flex flex-col gap-6">
@@ -33,7 +33,24 @@ export default async function ClaimPage() {
           <ClaimCard contracts={contracts} />
         </div>
         <div className="bg-neutral border border-line rounded-2xl shadow-newDefault p-6">
-          <DevChainControls />
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
+                <Coins className="h-5 w-5 text-primary" />
+              </div>
+              <h2 className="text-lg font-semibold text-primary">Claim Rules</h2>
+            </div>
+            <p className="text-sm leading-6 text-secondary">
+              Salary claims are available only to active fellows after the payroll
+              contract accrues releasable funds.
+            </p>
+            <ul className="space-y-3 text-sm leading-6 text-secondary">
+              <li>Only the connected fellow address can withdraw its own accrued salary.</li>
+              <li>Claimed funds are paid in {salarySymbol} from the treasury payroll stream.</li>
+              <li>Newly executed fellow proposals may need one more indexed block before claimable amounts refresh.</li>
+              <li>Recent claims appear below after the indexer syncs the transaction.</li>
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -47,8 +64,8 @@ export default async function ClaimPage() {
               <h2 className="text-xl font-semibold text-primary">Recent Claims</h2>
             </div>
             <p className="text-sm leading-6 text-secondary">
-              Salary withdrawals that have already been executed on the local
-              chain.
+              Salary withdrawals that have already been executed on the current
+              network.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -69,7 +86,7 @@ export default async function ClaimPage() {
                   >
                     <td className="py-3 pr-4">{shortenAddress(claim.member)}</td>
                     <td className="py-3 pr-4">
-                      {formatTokenAmount(claim.amount)} DOT
+                      {formatTokenAmount(claim.amount)} {salarySymbol}
                     </td>
                     <td className="py-3 pr-4">{claim.blockNumber}</td>
                     <td className="py-3">{formatDate(claim.createdAt)}</td>

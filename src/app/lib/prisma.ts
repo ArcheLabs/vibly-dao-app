@@ -11,6 +11,9 @@ declare global {
   var prismaWeb3Client: PrismaClient;
 }
 
+const MISSING_DB_URLS_ERROR =
+  "Database URLs are not defined in environment variables";
+
 // Determine environment based on DATABASE_URL first, then fall back to NEXT_PUBLIC_AGORA_ENV
 let envSuffix: string;
 if (process.env.DATABASE_URL === "dev") {
@@ -61,28 +64,41 @@ const makePrismaClient = (databaseUrl: string) => {
   });
 };
 
-if (process.env.NODE_ENV === "production") {
-  if (!readWriteWeb2Url || !readOnlyWeb3Url) {
-    throw new Error("Database URLs are not defined in environment variables");
-  }
-
-  prismaWeb2Client = makePrismaClient(readWriteWeb2Url) as PrismaClient;
-  prismaWeb3Client = makePrismaClient(readOnlyWeb3Url) as PrismaClient;
-} else {
-  if (!global.prismaWeb2Client) {
-    if (!readWriteWeb2Url || !readOnlyWeb3Url) {
-      throw new Error("Database URLs are not defined in environment variables");
+function createUnavailableClient(which: "WEB2" | "WEB3"): PrismaClient {
+  return new Proxy(
+    {},
+    {
+      get() {
+        throw new Error(`${MISSING_DB_URLS_ERROR} (${which})`);
+      },
     }
+  ) as PrismaClient;
+}
 
-    global.prismaWeb2Client = makePrismaClient(
-      readWriteWeb2Url
-    ) as PrismaClient;
-    global.prismaWeb3Client = makePrismaClient(readOnlyWeb3Url) as PrismaClient;
+function getOrCreatePrismaClient(
+  which: "WEB2" | "WEB3",
+  databaseUrl: string | undefined
+): PrismaClient {
+  if (!databaseUrl) {
+    return createUnavailableClient(which);
   }
 
-  prismaWeb2Client = global.prismaWeb2Client;
-  prismaWeb3Client = global.prismaWeb3Client;
+  const globalKey =
+    which === "WEB2" ? "prismaWeb2Client" : "prismaWeb3Client";
+
+  if (process.env.NODE_ENV === "production") {
+    return makePrismaClient(databaseUrl) as PrismaClient;
+  }
+
+  if (!global[globalKey]) {
+    global[globalKey] = makePrismaClient(databaseUrl) as PrismaClient;
+  }
+
+  return global[globalKey] as PrismaClient;
 }
+
+prismaWeb2Client = getOrCreatePrismaClient("WEB2", readWriteWeb2Url);
+prismaWeb3Client = getOrCreatePrismaClient("WEB3", readOnlyWeb3Url);
 
 export { prismaWeb2Client, prismaWeb3Client };
 

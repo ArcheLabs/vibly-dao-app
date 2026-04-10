@@ -7,6 +7,7 @@ import { useAccount } from "wagmi";
 import { ANALYTICS_EVENT_NAMES } from "@/lib/types.d";
 import { wrappedWaitForTransactionReceipt } from "@/lib/utils";
 import { WriteContractErrorType } from "wagmi/actions";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 const useStandardVoting = ({
   proposalId,
@@ -44,14 +45,30 @@ const useStandardVoting = ({
     const _standardVote = async () => {
       setStandardVoteLoading(true);
       try {
+        let governorAddress = contracts.governor.address as `0x${string}`;
+        let governorAbi = contracts.governor.abi;
+        let governorChainId = contracts.governor.chain.id;
+
+        if (isVibdaoLocalRuntimeEnabled()) {
+          const response = await fetch("/api/vibdao/contracts");
+          if (!response.ok) {
+            throw new Error("Unable to load VibDAO contract configuration.");
+          }
+
+          const vibdaoContracts = await response.json();
+          governorAddress = vibdaoContracts.addresses.governor;
+          governorAbi = vibdaoContracts.abi.governor;
+          governorChainId = vibdaoContracts.chainId;
+        }
+
         const directTx = await standardVote({
-          address: contracts.governor.address as `0x${string}`,
-          abi: contracts.governor.abi,
+          address: governorAddress,
+          abi: governorAbi,
           functionName: !!reason ? "castVoteWithReason" : "castVote",
           args: !!reason
             ? [BigInt(proposalId), support, reason]
             : [BigInt(proposalId), support],
-          chainId: contracts.governor.chain.id,
+          chainId: governorChainId,
         });
 
         const { status, transactionHash } =
@@ -78,7 +95,7 @@ const useStandardVoting = ({
         }
       } catch (error) {
         setStandardVoteError(true);
-        setStandardVoteErrorDetails(_error);
+        setStandardVoteErrorDetails(error as WriteContractErrorType);
       } finally {
         setStandardVoteLoading(false);
       }
@@ -93,7 +110,7 @@ const useStandardVoting = ({
     };
 
     vote();
-  }, [standardVote, missingVote, params, proposalId, reason, support]);
+  }, [address, contracts.governor.abi, contracts.governor.address, contracts.governor.chain.id, missingVote, params, proposalId, reason, standardVote, support]);
 
   return {
     isLoading: standardVoteLoading,

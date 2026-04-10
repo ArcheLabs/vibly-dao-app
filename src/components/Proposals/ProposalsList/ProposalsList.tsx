@@ -16,6 +16,8 @@ import { Proposal as ProposalType } from "@/app/api/common/proposals/proposal";
 import Proposal from "../Proposal/Proposal";
 import { DaoSlug } from "@prisma/client";
 import { useInfoBannerVisibility } from "@/hooks/useInfoBannerVisibility";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
+import { VibdaoCreateProposalButton } from "@/components/vibdao/VibdaoCreateProposalButton";
 
 export default function ProposalsList({
   initRelevantProposals,
@@ -83,6 +85,7 @@ export default function ProposalsList({
   };
 
   const proposals = pages.flatMap((page) => page.data);
+  const showVibdaoCreateButton = isVibdaoLocalRuntimeEnabled();
 
   // Check if banner is configured and visible
   const bannerConfig = ui.toggle("proposals-page-info-banner");
@@ -95,6 +98,7 @@ export default function ProposalsList({
       <div className="flex flex-col sm:flex-row justify-between items-baseline gap-2 mb-4 sm:mb-auto">
         <PageHeader headerText="All Proposals" />
         <div className="flex flex-col sm:flex-row justify-between gap-4 w-full sm:w-fit items-center">
+          {showVibdaoCreateButton && <VibdaoCreateProposalButton />}
           <ProposalsFilter />
           {tenantSupportsProposalLifecycle && address && (
             <CreateProposalDraftButton address={address} />

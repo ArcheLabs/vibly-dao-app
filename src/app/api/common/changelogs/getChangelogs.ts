@@ -7,6 +7,7 @@ import {
 import { prismaWeb2Client } from "@/app/lib/prisma";
 import { DaoSlug } from "@prisma/client";
 import { Changelog } from "./changelog";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 async function getChangelogsForDAO({
   daoSlug,
@@ -15,6 +16,17 @@ async function getChangelogsForDAO({
   daoSlug: DaoSlug;
   pagination: PaginationParams;
 }): Promise<PaginatedResult<Changelog[]>> {
+  if (isVibdaoLocalRuntimeEnabled()) {
+    return {
+      meta: {
+        has_next: false,
+        total_returned: 0,
+        next_offset: 0,
+      },
+      data: [],
+    };
+  }
+
   try {
     const getChangelogsQuery = async (skip: number, take: number) => {
       return prismaWeb2Client.changelog.findMany({

@@ -94,7 +94,7 @@ const CastVoteContextProvider = ({
   const openDialog = useOpenDialog();
   const { address } = useAccount();
 
-  const { ui, contracts } = Tenant.current();
+  const { ui, contracts, runtime } = Tenant.current();
 
   const missingVote = checkMissingVoteForDelegate(
     votes ?? [],
@@ -146,7 +146,10 @@ const CastVoteContextProvider = ({
       if (isGasRelayLive) {
         return sponsoredVotingValues;
       }
-      if (contracts?.alligator) {
+      if (
+        runtime.capabilities.supportsAdvancedDelegation &&
+        contracts?.alligator
+      ) {
         return advancedVoteValues;
       }
       return standardVoteValues;

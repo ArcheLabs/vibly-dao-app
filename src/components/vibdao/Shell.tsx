@@ -1,14 +1,17 @@
-import Link from 'next/link';
-import { ReactNode } from 'react';
-import { WalletStatus } from './WalletStatus';
+import Link from "next/link";
+import { ReactNode } from "react";
+import { WalletStatus } from "./WalletStatus";
+import { publicEnv } from "@/lib/vibdao/public-env";
 
 const navItems = [
-  { href: '/proposals', label: 'Proposals' },
-  { href: '/delegates', label: 'Delegates' },
-  { href: '/donate', label: 'Donate' },
-  { href: '/fellowship', label: 'Fellows' },
-  { href: '/claim', label: 'Claim' },
-  { href: '/proposals/create-proposal', label: 'Create' },
+  { href: "/vibdao", label: "Dashboard" },
+  { href: "/vibdao/proposals", label: "Proposals" },
+  { href: "/delegates", label: "Delegates" },
+  { href: "/donate", label: "Donate" },
+  { href: "/fellowship", label: "Fellows" },
+  { href: "/claim", label: "Claim" },
+  { href: "/vibdao/treasury", label: "Treasury" },
+  { href: "/proposals/create-proposal", label: "Create" },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -16,9 +19,12 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <p className="eyebrow">Local Governance</p>
+          <p className="eyebrow">{publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_NAME}</p>
           <h1>Agora governance routes with local DAO data</h1>
-          <p className="muted">Read from Postgres, write to the local chain, and keep the full donation-to-execution flow visible.</p>
+          <p className="muted">
+            Read from Postgres, write to the active VibDAO chain, and keep the
+            full donation-to-execution flow visible.
+          </p>
         </div>
         <nav className="nav">
           {navItems.map((item) => (

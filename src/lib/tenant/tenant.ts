@@ -16,6 +16,7 @@ import {
   isVibdaoLocalRuntimeEnabled,
   type TenantRuntime,
 } from "@/lib/vibdao/runtime";
+import { publicEnv } from "@/lib/vibdao/public-env";
 
 export const BRAND_NAME_MAPPINGS: Record<string, string> = {
   ens: "ENS",
@@ -26,7 +27,7 @@ export const BRAND_NAME_MAPPINGS: Record<string, string> = {
 };
 
 export default class Tenant {
-  private static instance: Tenant;
+  private static instances = new Map<string, Tenant>();
 
   private readonly _contracts: TenantContracts;
   private readonly _isProd: boolean;
@@ -99,10 +100,16 @@ export default class Tenant {
   }
 
   public static current(): Tenant {
-    if (!Tenant.instance) {
-      Tenant.instance = new Tenant();
-    }
-    return Tenant.instance;
+    const key = isVibdaoLocalRuntimeEnabled()
+      ? `vibdao:${publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK}`
+      : `${process.env.NEXT_PUBLIC_AGORA_INSTANCE_NAME}:${process.env.NEXT_PUBLIC_AGORA_ENV}`;
+
+    const existing = Tenant.instances.get(key);
+    if (existing) return existing;
+
+    const tenant = new Tenant();
+    Tenant.instances.set(key, tenant);
+    return tenant;
   }
 
   private deriveBrandName(namespace: TenantNamespace): string {

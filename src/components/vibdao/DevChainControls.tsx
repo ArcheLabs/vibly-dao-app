@@ -22,7 +22,9 @@ export function DevChainControls() {
     });
   };
 
-  if (!wallet.hasProvider) return null;
+  if (!wallet.hasProvider || publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK !== 'local') {
+    return null;
+  }
 
   return (
     <div className="flex flex-col gap-5">

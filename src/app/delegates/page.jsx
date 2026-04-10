@@ -12,9 +12,9 @@ export const dynamic = "force-dynamic"; //nuqs does not consider params changes 
 export async function generateMetadata({}, parent) {
   if (process.env.VIBDAO_LOCAL_MODE === "true") {
     return {
-      title: "Delegates",
+      title: "Participants",
       description:
-        "Browse local governance participants through the Agora delegates experience.",
+        "Browse local governance participants. Note: VIB voting power is non-transferable and non-delegable — each participant votes with their own donated power.",
     };
   }
 

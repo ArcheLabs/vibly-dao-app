@@ -4,6 +4,8 @@ import { useSmartAccountAddress } from "@/hooks/useSmartAccountAddress";
 import { useDelegate } from "@/hooks/useDelegate";
 import { useTokenBalance } from "@/hooks/useTokenBalance";
 import { useGetDelegatees } from "./useGetDelegatee";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
+import { useVibdaoWalletStatsContext } from "@/contexts/VibdaoWalletStatsContext";
 
 export const useProfileData = () => {
   const { ui } = Tenant.current();
@@ -23,6 +25,7 @@ export const useProfileData = () => {
   const { data: tokenBalance } = useTokenBalance(
     isSmartAccountEnabled ? scwAddress : address
   );
+  const vibdaoWalletStats = useVibdaoWalletStatsContext();
   const hasStatement = !!delegate?.statement;
 
   const canCreateDelegateStatement =
@@ -30,8 +33,13 @@ export const useProfileData = () => {
 
   return {
     address,
-    isFetching,
-    tokenBalance,
+    isFetching: isFetching || vibdaoWalletStats.isFetching,
+    tokenBalance: isVibdaoLocalRuntimeEnabled()
+      ? (vibdaoWalletStats?.balance ?? 0n)
+      : tokenBalance,
+    votingPower: isVibdaoLocalRuntimeEnabled()
+      ? (vibdaoWalletStats?.votingPower ?? 0n)
+      : delegate?.votingPower?.total || 0n,
     delegate,
     scwAddress,
     hasStatement,

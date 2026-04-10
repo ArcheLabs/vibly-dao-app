@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/Layout/PageContainer";
 import { ConnectKitProvider, getDefaultConfig, SIWEProvider } from "connectkit";
 import AgoraProvider from "@/contexts/AgoraContext";
 import ConnectButtonProvider from "@/contexts/ConnectButtonContext";
+import { VibdaoWalletStatsProvider } from "@/contexts/VibdaoWalletStatsContext";
 import { Toaster } from "react-hot-toast";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,6 +19,12 @@ import { getTransportForChain, toNumericChainId } from "@/lib/utils";
 import { hashFn } from "@wagmi/core/query";
 import { MiradorProvider } from "@/components/providers/MiradorProvider";
 import { shouldEnableMiradorWebClient } from "@/lib/mirador/config";
+import {
+  getVibdaoChain,
+  VIBDAO_NETWORK_ORDER,
+  VIBDAO_NETWORKS,
+} from "@/lib/vibdao/networks";
+import { publicEnv } from "@/lib/vibdao/public-env";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,6 +51,18 @@ const shouldHideAgoraBranding = ui.hideAgoraBranding;
 const tokenChainId = toNumericChainId(contracts.token.chain.id);
 
 const normalizedTokenChain = { ...contracts.token.chain, id: tokenChainId };
+const vibdaoChains = VIBDAO_NETWORK_ORDER.filter((network) => {
+  if (network !== "local") return true;
+  return publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK === "local";
+}).map((network) => getVibdaoChain(VIBDAO_NETWORKS[network]));
+const supportedChains = [
+  normalizedTokenChain,
+  ...vibdaoChains.filter((chain) => chain.id !== normalizedTokenChain.id),
+  ...(publicEnv.NEXT_PUBLIC_VIBDAO_LOCAL_MODE ? [] : [mainnet]),
+];
+const supportedTransports = Object.fromEntries(
+  supportedChains.map((chain) => [chain.id, getTransportForChain(chain.id)!])
+);
 
 // Create config only on client side to avoid SSR issues with indexedDB
 export const config =
@@ -51,11 +70,8 @@ export const config =
     ? createConfig({
         ...getDefaultConfig({
           walletConnectProjectId: projectId,
-          chains: [normalizedTokenChain, mainnet],
-          transports: {
-            [mainnet.id]: getTransportForChain(mainnet.id)!,
-            [tokenChainId]: getTransportForChain(tokenChainId)!,
-          },
+          chains: supportedChains,
+          transports: supportedTransports,
           appName: metadata.name,
           appDescription: metadata.description,
           appUrl: metadata.url,
@@ -65,11 +81,8 @@ export const config =
       })
     : createConfig({
         ssr: true,
-        chains: [normalizedTokenChain, mainnet],
-        transports: {
-          [mainnet.id]: getTransportForChain(mainnet.id)!,
-          [tokenChainId]: getTransportForChain(tokenChainId)!,
-        },
+        chains: supportedChains,
+        transports: supportedTransports,
       });
 
 const Web3Provider: FC<
@@ -99,7 +112,11 @@ const Web3Provider: FC<
                 <ConnectButtonProvider>
                   <PageContainer>
                     <Toaster />
-                    <AgoraProvider>{children}</AgoraProvider>
+                    <AgoraProvider>
+                      <VibdaoWalletStatsProvider>
+                        {children}
+                      </VibdaoWalletStatsProvider>
+                    </AgoraProvider>
                   </PageContainer>
                 </ConnectButtonProvider>
                 {!shouldHideAgoraBranding && <Footer />}

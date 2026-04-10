@@ -858,6 +858,136 @@ export const KNOWN_SELECTORS: Record<string, SelectorAdapter> = {
       );
     },
   },
+  // ── VibDAO ──
+
+  // grantToken(address,uint256) — TreasuryVault
+  "0xf8fb886f": {
+    name: "grantToken",
+    prettyName: "Grant Token",
+    prettyRender: (decodedData, target) => {
+      const recipient = collectByType(decodedData.parameters, "address")[0];
+      const amount = collectByType(decodedData.parameters, "uint256")[0];
+
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              grantToken
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameters:
+          </div>
+          <div className="space-y-1 pl-4">
+            <div>Recipient: {maybeFriendlyAddress(recipient)}</div>
+            <div>Amount: {amount ? formatTokenAmount(amount) : "0"} DOT</div>
+          </div>
+        </div>
+      );
+    },
+  },
+
+  // addFellow(address,uint256) — FellowshipPayroll
+  "0x3496298d": {
+    name: "addFellow",
+    prettyName: "Add Fellow",
+    prettyRender: (decodedData, target) => {
+      const fellow = collectByType(decodedData.parameters, "address")[0];
+      const salary = collectByType(decodedData.parameters, "uint256")[0];
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              addFellow
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameters:
+          </div>
+          <div className="space-y-1 pl-4">
+            <div>Fellow: {maybeFriendlyAddress(fellow)}</div>
+            <div>
+              Monthly Salary: {salary ? formatTokenAmount(salary) : "0"} DOT
+            </div>
+          </div>
+        </div>
+      );
+    },
+  },
+
+  // removeFellow(address) — FellowshipPayroll
+  "0xc5d6941b": {
+    name: "removeFellow",
+    prettyName: "Remove Fellow",
+    prettyRender: (decodedData, target) => {
+      const fellow = collectByType(decodedData.parameters, "address")[0];
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              removeFellow
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameter:
+          </div>
+          <div className="pl-4">Fellow: {maybeFriendlyAddress(fellow)}</div>
+        </div>
+      );
+    },
+  },
+
+  // updateSalary(address,uint256) — FellowshipPayroll
+  "0x22003f10": {
+    name: "updateSalary",
+    prettyName: "Update Salary",
+    prettyRender: (decodedData, target) => {
+      const fellow = collectByType(decodedData.parameters, "address")[0];
+      const salary = collectByType(decodedData.parameters, "uint256")[0];
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              updateSalary
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameters:
+          </div>
+          <div className="space-y-1 pl-4">
+            <div>Fellow: {maybeFriendlyAddress(fellow)}</div>
+            <div>
+              Monthly Salary: {salary ? formatTokenAmount(salary) : "0"} DOT
+            </div>
+          </div>
+        </div>
+      );
+    },
+  },
+
+  // setMinimumDonation(uint256) — DonationController
+  "0xc6317247": {
+    name: "setMinimumDonation",
+    prettyName: "Set Minimum Donation",
+    prettyRender: (decodedData, target) => {
+      const amount = collectByType(decodedData.parameters, "uint256")[0];
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              setMinimumDonation
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameter:
+          </div>
+          <div className="pl-4">
+            Minimum Donation: {amount ? formatTokenAmount(amount) : "0"} DOT
+          </div>
+        </div>
+      );
+    },
+  },
 };
 
 // ────────────────────────────────────────────────────────────────────────────

@@ -9,8 +9,12 @@ import LogoLink from "./LogoLink";
 import { ConnectButton } from "./ConnectButton";
 import MobileNavMenu from "./MobileNavMenu";
 import { HamburgerIcon } from "@/icons/HamburgerIcon";
+import { HeaderNetworkSwitcher } from "./HeaderNetworkSwitcher";
 
-export default function Header({ isVibdaoLocalMode = false }) {
+export default function Header({
+  isVibdaoLocalMode = false,
+  vibdaoNetworkStatuses = [],
+}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const toggleMobileMenu = () => {
@@ -25,8 +29,11 @@ export default function Header({ isVibdaoLocalMode = false }) {
             className="w-[24px] h-[24px] sm:hidden cursor-pointer stroke-primary"
             onClick={toggleMobileMenu}
           />
-          <div className="sm:w-full flex justify-start">
+          <div className="sm:w-full flex justify-start items-center gap-3">
             <LogoLink isVibdaoLocalMode={isVibdaoLocalMode} />
+            {isVibdaoLocalMode ? (
+              <HeaderNetworkSwitcher networkStatuses={vibdaoNetworkStatuses} />
+            ) : null}
           </div>
           <div className="w-full justify-center hidden sm:flex">
             <Navbar isVibdaoLocalMode={isVibdaoLocalMode} />

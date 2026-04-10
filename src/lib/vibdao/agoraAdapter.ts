@@ -11,10 +11,12 @@ import {
   getAddressClaims,
   getAddressDonations,
   getDashboardSummary,
+  getDonations,
   getFellows,
   getProposalById,
   getProposals,
 } from "@/lib/vibdao/data";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 type ProposalStatus =
   | "CANCELLED"
@@ -31,7 +33,7 @@ type ProposalStatus =
 const DEFAULT_LIMIT = 10;
 
 export function isVibdaoLocalMode(): boolean {
-  return process.env.VIBDAO_LOCAL_MODE === "true";
+  return isVibdaoLocalRuntimeEnabled();
 }
 
 function paginateArray<T>(
@@ -84,7 +86,13 @@ function getProposalTitle(proposal: ProposalRecord): string {
   if (fromMetadata) return fromMetadata;
 
   const fromDescription = proposal.description?.trim();
-  if (fromDescription) return fromDescription;
+  if (fromDescription) {
+    const markdownTitle = fromDescription.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    if (markdownTitle) return markdownTitle;
+    const firstLine = fromDescription.split("\n")[0]?.trim();
+    if (firstLine) return firstLine;
+    return fromDescription;
+  }
 
   return `VibDAO Proposal #${proposal.proposalId}`;
 }
@@ -259,7 +267,11 @@ function buildFallbackDelegate(address: string): Delegate {
 }
 
 async function buildDelegates(): Promise<Delegate[]> {
-  const [proposals, fellows] = await Promise.all([getProposals(200), getFellows()]);
+  const [proposals, fellows, donations] = await Promise.all([
+    getProposals(200),
+    getFellows(),
+    getDonations(500),
+  ]);
   const addresses = new Set<string>();
 
   for (const proposal of proposals) {
@@ -270,6 +282,10 @@ async function buildDelegates(): Promise<Delegate[]> {
   }
   for (const fellow of fellows) {
     addresses.add(fellow.member.toLowerCase());
+  }
+  for (const donation of donations) {
+    addresses.add(donation.donor.toLowerCase());
+    addresses.add(donation.beneficiary.toLowerCase());
   }
 
   const summary = await getDashboardSummary();
@@ -450,5 +466,5 @@ export async function getLocalAgoraUserVotesForProposal(args: {
 
 export async function getLocalAgoraVotableSupply(): Promise<string> {
   const summary = await getDashboardSummary();
-  return summary.totalDonated || "1";
+  return summary.totalDonated || "0";
 }

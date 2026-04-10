@@ -29,12 +29,44 @@ export PATH="$HOME/.local/node-v20.19.0-linux-x64/bin:$PATH"
 
 ```bash
 npm install
-npm run dev
+npm run dev:bootstrap
+npm run dev:paseo
 ```
 
 打开：
 
 - `http://localhost:3000/vibdao`
+
+### 三网络命令
+
+开发模式：
+
+```bash
+npm run dev:local
+npm run dev:paseo
+npm run dev:mainnet
+```
+
+生产构建：
+
+```bash
+npm run build:local
+npm run build:paseo
+npm run build:mainnet
+```
+
+构建后启动：
+
+```bash
+npm run start:local
+npm run start:paseo
+npm run start:mainnet
+```
+
+说明：
+
+- `npm run dev` 现在只启动 `next dev`，不再重复执行 `typechain` 和 `prisma generate`
+- 首次切 ABI / Prisma 后再手动执行一次 `npm run dev:bootstrap`
 
 当前已实际验证可用的本地接口 / 页面包括：
 

@@ -1,10 +1,16 @@
-'use client';
+"use client";
 
-import { useDeferredValue, useState, useTransition } from 'react';
-import type { ClientContracts } from '@/lib/vibdao/contracts';
-import { formatTokenAmount } from '@/lib/vibdao/format';
-import { formatEther, parseEther } from 'viem';
-import { getInjectedWalletClient, useWallet } from './useWallet';
+import { useDeferredValue, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAccount } from "wagmi";
+import toast from "react-hot-toast";
+import { ConnectKitButton } from "connectkit";
+import { UpdatedButton } from "@/components/Button";
+import type { ClientContracts } from "@/lib/vibdao/contracts";
+import { formatTokenAmount } from "@/lib/vibdao/format";
+import { formatEther, parseEther } from "viem";
+import { useOnchainAction } from "./useOnchainAction";
+import { getPublicClient } from "./useWallet";
 
 type DonateFormProps = {
   contracts: ClientContracts;
@@ -12,98 +18,169 @@ type DonateFormProps = {
 };
 
 export function DonateForm({ contracts, minimumDonation }: DonateFormProps) {
-  const wallet = useWallet(contracts.chainId, contracts.rpcUrl);
-  const [amount, setAmount] = useState('1');
-  const [status, setStatus] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const { address, chainId, isConnected } = useAccount();
+  const { isPending, run } = useOnchainAction(
+    contracts.chainId,
+    contracts.rpcUrl
+  );
+  const [amount, setAmount] = useState("1");
   const deferredAmount = useDeferredValue(amount);
   const minimumDonationLabel = formatTokenAmount(minimumDonation);
   const minimumDonationInput = formatEther(BigInt(minimumDonation));
+  const isWrongChain = isConnected && chainId !== contracts.chainId;
+  const donationSymbol = contracts.donationAsset.symbol;
+  const isNativeDonation = contracts.donationAsset.type === "native";
+  const parsedAmount = useMemo(() => {
+    try {
+      return parseEther(deferredAmount || "0");
+    } catch {
+      return null;
+    }
+  }, [deferredAmount]);
+  const isAmountInvalid =
+    parsedAmount === null ||
+    parsedAmount <= 0n ||
+    parsedAmount < BigInt(minimumDonation);
 
   const donate = () => {
-    startTransition(() => {
-      void (async () => {
-        if (!wallet.account) throw new Error('Connect wallet first');
-        if (wallet.isWrongChain) {
-          await wallet.switchToTargetChain();
+    void run({
+      onWrite: async ({ account, walletClient }) => {
+        if (!address) throw new Error("Connect wallet first");
+        if (parsedAmount === null || parsedAmount <= 0n) {
+          throw new Error("Enter a valid amount");
+        }
+        if (parsedAmount < BigInt(minimumDonation)) {
+          throw new Error(
+            `Minimum donation is ${minimumDonationLabel} ${donationSymbol}`
+          );
         }
 
-        const parsed = parseEther(deferredAmount || '0');
-        if (parsed <= 0n) throw new Error('Enter a valid amount');
-        if (parsed < BigInt(minimumDonation)) {
-          throw new Error(`Minimum donation is ${minimumDonationLabel} DOT`);
+        if (isNativeDonation) {
+          return walletClient.writeContract({
+            account,
+            address: contracts.addresses.donationController,
+            abi: contracts.abi.donationController,
+            functionName: "donate",
+            args: [parsedAmount],
+            value: parsedAmount,
+          });
         }
 
-        const client = getInjectedWalletClient(contracts.chainId, contracts.rpcUrl);
-        const [account] = await client.getAddresses();
-
-        setStatus('Approving DOT...');
-        await client.writeContract({
+        if (!contracts.addresses.dot) {
+          throw new Error("Donation asset is not configured.");
+        }
+        const approvalHash = await walletClient.writeContract({
           account,
           address: contracts.addresses.dot,
           abi: contracts.abi.dot,
-          functionName: 'approve',
-          args: [contracts.addresses.donationController, parsed],
+          functionName: "approve",
+          args: [contracts.addresses.donationController, parsedAmount],
+        });
+        await getPublicClient(
+          contracts.chainId,
+          contracts.rpcUrl
+        ).waitForTransactionReceipt({
+          hash: approvalHash,
         });
 
-        setStatus('Submitting donation...');
-        await client.writeContract({
+        return walletClient.writeContract({
           account,
           address: contracts.addresses.donationController,
           abi: contracts.abi.donationController,
-          functionName: 'donate',
-          args: [parsed],
+          functionName: "donate",
+          args: [parsedAmount],
         });
-
-        setStatus('Donation submitted. Give the indexer a moment to catch up.');
-      })().catch((error) => {
-        setStatus(error instanceof Error ? error.message : 'Donation failed');
-      });
+      },
+      onSuccess: async () => {
+        toast.success(`${donationSymbol} donation submitted successfully.`);
+        toast(
+          "Treasury totals and voting power update after the indexer catches up. You can create proposals once you meet the threshold."
+        );
+        router.refresh();
+        window.setTimeout(() => {
+          router.refresh();
+        }, 2000);
+      },
     });
   };
 
-  const preview = (() => {
-    const numeric = Number(deferredAmount);
-    if (Number.isNaN(numeric) || numeric <= 0) return '0';
-    return formatTokenAmount(parseEther(deferredAmount));
-  })();
+  const preview =
+    parsedAmount === null || parsedAmount <= 0n
+      ? "0"
+      : formatTokenAmount(parsedAmount.toString());
+  const amountHint =
+    parsedAmount !== null && parsedAmount > 0n && parsedAmount >= BigInt(minimumDonation)
+      ? null
+      : `Minimum donation is ${minimumDonationLabel} ${donationSymbol}.`;
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-xl font-semibold text-primary">Donate DOT</h3>
+        <h3 className="text-xl font-semibold text-primary">Donate {donationSymbol}</h3>
       </div>
       <div className="flex flex-col gap-4">
         <p className="text-sm leading-6 text-secondary">
-          Every DOT donated to the treasury mints the same amount of
-          non-transferable VIB voting power.
+          Every {donationSymbol} donated to the treasury mints the same amount of
+          non-transferable, non-delegable VIB voting power. Your VIB is bound to
+          your address and cannot be transferred or delegated to others.
         </p>
-        <div className="rounded-lg border border-line bg-wash px-4 py-3 text-sm text-secondary">
-          Minimum donation: <span className="font-semibold text-primary">{minimumDonationLabel} DOT</span>
-        </div>
         <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-secondary">DOT amount</span>
+          <span className="text-sm font-medium text-secondary">{donationSymbol} amount</span>
           <input
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             type="number"
             min={minimumDonationInput}
             step="0.01"
-            className="h-11 rounded-lg border border-line bg-white px-3 text-sm text-primary outline-none transition-colors focus:border-primary"
+            className={`h-14 rounded-lg border bg-white px-4 text-lg text-primary outline-none transition-colors ${
+              isAmountInvalid
+                ? "border-red-400 focus:border-red-500"
+                : "border-line focus:border-primary"
+            }`}
           />
         </label>
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-line bg-wash px-4 py-3">
-          <span className="text-sm text-secondary">Expected VIB</span>
-          <strong className="text-lg font-semibold text-primary">{preview}</strong>
-        </div>
-        <button
-          className="inline-flex h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={isPending}
-          onClick={donate}
-        >
-          {isPending ? 'Submitting...' : 'Approve + Donate'}
-        </button>
-        {status ? <p className="text-sm leading-6 text-secondary">{status}</p> : null}
+        {amountHint ? (
+          <p className="text-sm text-red-600">{amountHint}</p>
+        ) : null}
+        <p className="text-sm text-secondary">
+          Expected VIB:{" "}
+          <span className="font-semibold text-primary">{preview}</span>
+        </p>
+        <ConnectKitButton.Custom>
+          {({ show }) => (
+            <UpdatedButton
+              type={
+                isConnected && !isWrongChain && isAmountInvalid
+                  ? "disabled"
+                  : "primary"
+              }
+              variant="rounded"
+              className="h-12 text-sm"
+              fullWidth
+              isLoading={isPending}
+              disabled={isPending || (isConnected && !isWrongChain && isAmountInvalid)}
+              onClick={() => {
+                if (!isConnected) {
+                  toast("Connect your wallet to continue.");
+                  show?.();
+                  return;
+                }
+                donate();
+              }}
+            >
+              {isPending
+                ? "Submitting..."
+                : !isConnected
+                  ? "Connect Wallet"
+                  : isWrongChain
+                    ? "Switch Network"
+                    : isNativeDonation
+                      ? `Donate ${donationSymbol}`
+                      : `Approve + Donate ${donationSymbol}`}
+            </UpdatedButton>
+          )}
+        </ConnectKitButton.Custom>
       </div>
     </div>
   );

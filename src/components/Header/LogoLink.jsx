@@ -10,9 +10,9 @@ export default function LogoLink({ isVibdaoLocalMode = false }) {
   return (
     <Link
       href={isVibdaoLocalMode ? "/proposals" : "/"}
-      className={`${instrumentSerif.variable} flex flex-row justify-between w-full`}
+      className={`${instrumentSerif.variable} inline-flex flex-row items-center shrink-0`}
     >
-      <div className="gap-2 h-full flex flex-row items-center w-full">
+      <div className="gap-2 h-full flex flex-row items-center">
         {!isDUNA ? (
           <Image
             src={ui.logo}
@@ -30,14 +30,7 @@ export default function LogoLink({ isVibdaoLocalMode = false }) {
             {ui.dunaTitle}
           </span>
         )}
-        {isVibdaoLocalMode ? (
-          <>
-            <div className="h-3 w-[2px] bg-line rounded-full hidden sm:block"></div>
-            <span className="hidden sm:block font-semibold text-primary bg-tertiary/10 px-1.5 py-0.5 rounded-lg text-xs border border-line whitespace-nowrap">
-              Local Governance
-            </span>
-          </>
-        ) : (
+        {isVibdaoLocalMode ? null : (
           !isProd && (
             <>
               <div className="h-3 w-[2px] bg-line rounded-full hidden sm:block"></div>

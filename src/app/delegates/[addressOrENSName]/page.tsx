@@ -126,6 +126,10 @@ export default async function Page({
           <DelegateCard delegate={delegate} />
         </div>
         <div className="flex flex-col md:ml-8 lg:ml-12 min-w-0 flex-1 max-w-full gap-8">
+          <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <strong>Note:</strong> VIB voting power is non-transferable and
+            non-delegable. Each participant votes with their own donated power.
+          </div>
           <DelegateStatementWrapper delegate={delegate} />
 
           <div className="rounded-xl border border-line shadow-newDefault bg-neutral p-6">

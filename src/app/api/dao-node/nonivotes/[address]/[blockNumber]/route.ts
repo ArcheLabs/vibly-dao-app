@@ -1,10 +1,17 @@
 import { getUserNonIVotesVPAtBlock } from "@/app/lib/dao-node/client";
 import { NextRequest, NextResponse } from "next/server";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: { address: string; blockNumber: string } }
 ) {
+  if (isVibdaoLocalRuntimeEnabled()) {
+    return NextResponse.json({ vp: "0" });
+  }
+
   const { address, blockNumber } = params;
 
   if (!address || !blockNumber) {

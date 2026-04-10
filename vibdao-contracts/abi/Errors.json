@@ -1,0 +1,88 @@
+{
+  "contractName": "Errors",
+  "sourceName": "src/libraries/Errors.sol",
+  "abi": [
+    {
+      "inputs": [],
+      "name": "AlreadyInitialized",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InsufficientBalance",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidAmount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidProposal",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidSelector",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidState",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotGovernor",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotPendingGovernor",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "OperationAlreadyExecuted",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "OperationAlreadyScheduled",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "OperationMissing",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "OperationNotReady",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TransferDisabled",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Unauthorized",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "VaultPaused",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAddress",
+      "type": "error"
+    }
+  ],
+  "bytecode": "0x60556032600b8282823980515f1a607314602657634e487b7160e01b5f525f60045260245ffd5b305f52607381538281f3fe730000000000000000000000000000000000000000301460806040525f5ffdfea26469706673582212202ba8011744d2bf029bcb901969524ff96f0df9cd5bb30ed50ef1006971b0972664736f6c63430008220033",
+  "deployedBytecode": "0x730000000000000000000000000000000000000000301460806040525f5ffdfea26469706673582212202ba8011744d2bf029bcb901969524ff96f0df9cd5bb30ed50ef1006971b0972664736f6c63430008220033"
+}

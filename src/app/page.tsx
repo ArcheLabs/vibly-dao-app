@@ -1,13 +1,10 @@
-// export const dynamic = 'force-dynamic'; // this line is uncommented for e2e tests
+export const dynamic = "force-dynamic";
 
 import Tenant from "@/lib/tenant/tenant";
 import ProposalsHome from "@/components/Proposals/ProposalsHome";
 import ComingSoonPage from "@/app/coming-soon/page";
 import { getMetadataBaseUrl } from "@/app/lib/utils/metadata";
 import { redirect } from "next/navigation";
-
-// Revalidate cache every 60 seconds
-export const revalidate = 60;
 
 export async function generateMetadata() {
   if (process.env.VIBDAO_LOCAL_MODE === "true") {

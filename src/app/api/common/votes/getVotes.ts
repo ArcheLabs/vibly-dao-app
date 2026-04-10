@@ -868,6 +868,10 @@ async function getVotesForProposalAndDelegate({
   address: string;
 }) {
   return withMetrics("getVotesForProposalAndDelegate", async () => {
+    if (isVibdaoLocalMode()) {
+      return getLocalAgoraUserVotesForProposal({ proposalId, address });
+    }
+
     const { namespace, contracts, ui } = Tenant.current();
     const votes = await findVotes({
       namespace,

@@ -1,152 +1,395 @@
-'use client';
+"use client";
 
-import { encodeFunctionData, parseEther } from 'viem';
-import { startTransition, useState } from 'react';
-import type { ClientContracts } from '@/lib/vibdao/contracts';
-import { getInjectedWalletClient, useWallet } from './useWallet';
+import { encodeFunctionData, isAddress, parseEther } from "viem";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { UpdatedButton } from "@/components/Button";
+import Markdown from "@/components/shared/Markdown/Markdown";
+import FormCard from "@/app/proposals/draft/components/form/FormCard";
+import type { ClientContracts } from "@/lib/vibdao/contracts";
+import { ZERO_ADDRESS } from "@/lib/constants";
+import { useOnchainAction } from "./useOnchainAction";
 
-type ProposalType = 'GrantProposal' | 'AddFellowProposal' | 'RemoveFellowProposal' | 'UpdateSalaryProposal';
-type ExtendedProposalType = ProposalType | 'UpdateMinimumDonationProposal';
+type ProposalType =
+  | "GrantProposal"
+  | "AddFellowProposal"
+  | "RemoveFellowProposal"
+  | "UpdateSalaryProposal";
+type ExtendedProposalType = ProposalType | "UpdateMinimumDonationProposal";
 
 type ProposalCreateFormProps = {
   contracts: ClientContracts;
 };
 
 export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
-  const wallet = useWallet(contracts.chainId, contracts.rpcUrl);
-  const [proposalType, setProposalType] = useState<ExtendedProposalType>('GrantProposal');
-  const [member, setMember] = useState('0x90F79bf6EB2c4f870365E785982E1f101E93b906');
-  const [recipient, setRecipient] = useState('0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65');
-  const [amount, setAmount] = useState('25');
-  const [salary, setSalary] = useState('120');
-  const [minimumDonation, setMinimumDonation] = useState('1');
-  const [description, setDescription] = useState('Vibly local proposal');
-  const [message, setMessage] = useState<string | null>(null);
+  const router = useRouter();
+  const { isPending, run } = useOnchainAction(
+    contracts.chainId,
+    contracts.rpcUrl
+  );
+  const [proposalType, setProposalType] =
+    useState<ExtendedProposalType>("GrantProposal");
+  const [title, setTitle] = useState("VibDAO governance proposal");
+  const [selectedMode, setSelectedMode] = useState<"write" | "preview">(
+    "write"
+  );
+  const [member, setMember] = useState(
+    "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+  );
+  const [recipient, setRecipient] = useState(
+    "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+  );
+  const [amount, setAmount] = useState("25");
+  const [salary, setSalary] = useState("120");
+  const [minimumDonation, setMinimumDonation] = useState("1");
+  const [description, setDescription] = useState("");
+  const treasurySymbol = contracts.donationAsset.symbol;
+  const showRecipient = proposalType === "GrantProposal";
+  const showMember =
+    proposalType === "AddFellowProposal" ||
+    proposalType === "RemoveFellowProposal" ||
+    proposalType === "UpdateSalaryProposal";
+  const showSalary = proposalType === "AddFellowProposal" || proposalType === "UpdateSalaryProposal";
+  const showGrantAmount = proposalType === "GrantProposal";
+  const showMinimumDonation = proposalType === "UpdateMinimumDonationProposal";
+
+  const validationMessage = useMemo(() => {
+    if (!title.trim()) return "Title is required.";
+    if (showRecipient && !recipient.trim()) return "Grant recipient is required.";
+    if (
+      showRecipient &&
+      (!isAddress(recipient as `0x${string}`) ||
+        recipient.toLowerCase() === ZERO_ADDRESS.toLowerCase())
+    ) {
+      return "Grant recipient must be a valid wallet address.";
+    }
+    if (showMember && !member.trim()) return "Fellow member address is required.";
+    if (
+      showMember &&
+      (!isAddress(member as `0x${string}`) ||
+        member.toLowerCase() === ZERO_ADDRESS.toLowerCase())
+    ) {
+      return "Fellow member must be a valid wallet address.";
+    }
+    if (showGrantAmount) {
+      try {
+        if (parseEther(amount) <= 0n) {
+          return `Grant amount must be greater than 0 ${treasurySymbol}.`;
+        }
+      } catch {
+        return `Grant amount must be greater than 0 ${treasurySymbol}.`;
+      }
+    }
+    if (showSalary) {
+      try {
+        if (parseEther(salary) <= 0n) {
+          return `Salary must be greater than 0 ${treasurySymbol}.`;
+        }
+      } catch {
+        return `Salary must be greater than 0 ${treasurySymbol}.`;
+      }
+    }
+    if (showMinimumDonation) {
+      try {
+        if (parseEther(minimumDonation) < 1n * 10n ** 18n) {
+          return `Minimum donation must be at least 1 ${treasurySymbol}.`;
+        }
+      } catch {
+        return `Minimum donation must be at least 1 ${treasurySymbol}.`;
+      }
+    }
+    return null;
+  }, [
+    amount,
+    member,
+    minimumDonation,
+    recipient,
+    salary,
+    showGrantAmount,
+    showMember,
+    showMinimumDonation,
+    showRecipient,
+    showSalary,
+    title,
+    treasurySymbol,
+  ]);
 
   const submit = () => {
-    startTransition(() => {
-      void (async () => {
-        if (!wallet.account) throw new Error('Connect wallet first');
-        if (wallet.isWrongChain) {
-          await wallet.switchToTargetChain();
+    void run({
+      onWrite: async ({ account, walletClient }) => {
+        if (validationMessage) {
+          throw new Error(validationMessage);
         }
-
-        const walletClient = getInjectedWalletClient(contracts.chainId, contracts.rpcUrl);
-        const [account] = await walletClient.getAddresses();
-
         let target = contracts.addresses.treasury;
         let calldata: `0x${string}`;
 
-        if (proposalType === 'GrantProposal') {
+        if (proposalType === "GrantProposal") {
           calldata = encodeFunctionData({
             abi: contracts.abi.treasury,
-            functionName: 'grantToken',
+            functionName: "grantToken",
             args: [recipient as `0x${string}`, parseEther(amount)],
           });
-        } else if (proposalType === 'AddFellowProposal') {
+        } else if (proposalType === "AddFellowProposal") {
           target = contracts.addresses.payroll;
           calldata = encodeFunctionData({
             abi: contracts.abi.payroll,
-            functionName: 'addFellow',
+            functionName: "addFellow",
             args: [member as `0x${string}`, parseEther(salary)],
           });
-        } else if (proposalType === 'RemoveFellowProposal') {
+        } else if (proposalType === "RemoveFellowProposal") {
           target = contracts.addresses.payroll;
           calldata = encodeFunctionData({
             abi: contracts.abi.payroll,
-            functionName: 'removeFellow',
+            functionName: "removeFellow",
             args: [member as `0x${string}`],
           });
-        } else if (proposalType === 'UpdateSalaryProposal') {
+        } else if (proposalType === "UpdateSalaryProposal") {
           target = contracts.addresses.payroll;
           calldata = encodeFunctionData({
             abi: contracts.abi.payroll,
-            functionName: 'updateSalary',
+            functionName: "updateSalary",
             args: [member as `0x${string}`, parseEther(salary)],
           });
         } else {
           target = contracts.addresses.donationController;
           calldata = encodeFunctionData({
             abi: contracts.abi.donationController,
-            functionName: 'setMinimumDonation',
+            functionName: "setMinimumDonation",
             args: [parseEther(minimumDonation)],
           });
         }
 
-        await walletClient.writeContract({
+        const proposalDescription = description.trim()
+          ? `# ${title.trim()}\n\n${description.trim()}`
+          : `# ${title.trim()}`;
+
+        return walletClient.writeContract({
           account,
           address: contracts.addresses.governor,
           abi: contracts.abi.governor,
-          functionName: 'propose',
-          args: [[target], [0n], [calldata], description],
+          functionName: "propose",
+          args: [[target], [0n], [calldata], proposalDescription],
         });
-
-        setMessage('Proposal submitted. Mine blocks if you want to move it into voting.');
-      })().catch((error) => {
-        setMessage(error instanceof Error ? error.message : 'Proposal creation failed');
-      });
+      },
+      onSuccess: async () => {
+        toast.success("Proposal submitted successfully.");
+        toast(
+          "The proposal will appear after the chain confirms it and the indexer syncs the new block."
+        );
+        router.push("/proposals");
+        router.refresh();
+      },
     });
   };
 
   return (
-    <div className="panel">
-      <div className="panelHeader">
-        <h3>Create Proposal</h3>
-      </div>
-      <div className="gridTwo">
-        <label className="field">
-          <span>Proposal type</span>
-          <select value={proposalType} onChange={(event) => setProposalType(event.target.value as ExtendedProposalType)}>
-            <option value="GrantProposal">Grant Proposal</option>
-            <option value="AddFellowProposal">Add Fellow Proposal</option>
-            <option value="RemoveFellowProposal">Remove Fellow Proposal</option>
-            <option value="UpdateSalaryProposal">Update Salary Proposal</option>
-            <option value="UpdateMinimumDonationProposal">Update Minimum Donation Proposal</option>
-          </select>
-        </label>
+    <FormCard>
+      <FormCard.Header>
+        <div className="flex flex-col gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em]">
+            Onchain Proposal
+          </p>
+          <h3 className="text-xl font-semibold text-primary">Create Proposal</h3>
+          <p className="text-sm leading-6 text-secondary">
+            Submit a governance action directly to the VibDAO governor using the
+            connected wallet on the active network.
+          </p>
+        </div>
+      </FormCard.Header>
 
-        <label className="field">
-          <span>Description</span>
-          <input value={description} onChange={(event) => setDescription(event.target.value)} />
-        </label>
+      <FormCard.Section>
+        <div className="grid gap-6 md:grid-cols-2">
+          <label className="flex flex-col gap-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+              Proposal Type
+            </span>
+            <select
+              value={proposalType}
+              onChange={(event) =>
+                setProposalType(event.target.value as ExtendedProposalType)
+              }
+              className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+            >
+              <option value="GrantProposal">Grant Proposal</option>
+              <option value="AddFellowProposal">Add Fellow Proposal</option>
+              <option value="RemoveFellowProposal">Remove Fellow Proposal</option>
+              <option value="UpdateSalaryProposal">Update Salary Proposal</option>
+              <option value="UpdateMinimumDonationProposal">
+                Update Minimum Donation Proposal
+              </option>
+            </select>
+          </label>
 
-        <label className="field">
-          <span>Fellow member</span>
-          <input value={member} onChange={(event) => setMember(event.target.value)} />
-        </label>
+          <label className="flex flex-col gap-2 md:col-span-1">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+              Title
+            </span>
+            <input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              placeholder="Summarize the proposal"
+            />
+          </label>
 
-        <label className="field">
-          <span>Grant recipient</span>
-          <input value={recipient} onChange={(event) => setRecipient(event.target.value)} />
-        </label>
+          <label className="flex flex-col gap-2 md:col-span-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+              Body
+            </span>
+            <div className="flex flex-col">
+              <div className="min-h-[220px] w-full rounded-t-lg border border-line bg-wash text-primary">
+                <textarea
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  className={`min-h-[220px] w-full resize-y rounded-t-lg border-0 bg-wash p-4 text-primary placeholder:text-tertiary focus:outline-none focus:ring-0 ${
+                    selectedMode === "write" ? "block" : "hidden"
+                  }`}
+                  placeholder="Write the full proposal body in markdown."
+                />
+                <div
+                  className={`rounded-t-lg bg-transparent px-4 ${
+                    selectedMode === "preview" ? "block" : "hidden"
+                  }`}
+                >
+                  <Markdown
+                    content={
+                      description.trim() || "_Nothing to preview yet._"
+                    }
+                    wrapperClassName="min-h-[220px]"
+                    className="min-h-[220px]"
+                  />
+                </div>
+              </div>
+              <div className="flex w-full flex-row justify-end gap-x-1 rounded-b-lg border-x border-b border-line py-3 pr-2">
+                <button
+                  type="button"
+                  className={`rounded-full px-3 py-2 font-medium ${
+                    selectedMode === "write"
+                      ? "bg-tertiary/5 text-primary"
+                      : "text-tertiary"
+                  }`}
+                  onClick={() => setSelectedMode("write")}
+                >
+                  Write
+                </button>
+                <button
+                  type="button"
+                  className={`rounded-full px-3 py-2 font-medium ${
+                    selectedMode === "preview"
+                      ? "bg-tertiary/5 text-primary"
+                      : "text-tertiary"
+                  }`}
+                  onClick={() => setSelectedMode("preview")}
+                >
+                  Preview
+                </button>
+              </div>
+            </div>
+          </label>
 
-        <label className="field">
-          <span>Grant amount (DOT)</span>
-          <input value={amount} onChange={(event) => setAmount(event.target.value)} type="number" step="0.01" />
-        </label>
+          {showMember ? (
+            <label className="flex flex-col gap-2 md:col-span-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                Fellow Member Address
+              </span>
+              <input
+                value={member}
+                onChange={(event) => setMember(event.target.value)}
+                className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              />
+            </label>
+          ) : null}
 
-        <label className="field">
-          <span>Monthly salary (DOT)</span>
-          <input value={salary} onChange={(event) => setSalary(event.target.value)} type="number" step="0.01" />
-        </label>
+          {showRecipient ? (
+            <label className="flex flex-col gap-2 md:col-span-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                Grant Recipient
+              </span>
+              <input
+                value={recipient}
+                onChange={(event) => setRecipient(event.target.value)}
+                className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              />
+            </label>
+          ) : null}
 
-        <label className="field">
-          <span>Minimum donation (DOT)</span>
-          <input
-            value={minimumDonation}
-            onChange={(event) => setMinimumDonation(event.target.value)}
-            type="number"
-            min="1"
-            step="0.01"
-          />
-        </label>
-      </div>
-      <div className="stackSm">
-        <button className="button" onClick={submit}>
-          Submit Proposal
-        </button>
-        {message ? <p className="muted">{message}</p> : null}
-      </div>
-    </div>
+          {showGrantAmount ? (
+            <label className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                Grant Amount ({treasurySymbol})
+              </span>
+              <input
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                type="number"
+                min="0"
+                step="0.01"
+                className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              />
+            </label>
+          ) : null}
+
+          {showSalary ? (
+            <label className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                Monthly Salary ({treasurySymbol})
+              </span>
+              <input
+                value={salary}
+                onChange={(event) => setSalary(event.target.value)}
+                type="number"
+                min="0"
+                step="0.01"
+                className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              />
+            </label>
+          ) : null}
+
+          {showMinimumDonation ? (
+            <label className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                Minimum Donation ({treasurySymbol})
+              </span>
+              <input
+                value={minimumDonation}
+                onChange={(event) => setMinimumDonation(event.target.value)}
+                type="number"
+                min="1"
+                step="0.01"
+                className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              />
+            </label>
+          ) : null}
+        </div>
+      </FormCard.Section>
+
+      <FormCard.Footer>
+        <div className="flex flex-col gap-4">
+          <div className="rounded-xl border border-line bg-neutral px-4 py-4">
+            <p className="text-sm leading-6 text-secondary">
+              The proposal will be created onchain immediately. Make sure the
+              connected wallet has enough VIB voting power and is connected to the
+              active network before submitting.
+            </p>
+          </div>
+          {validationMessage ? (
+            <p className="text-sm text-red-600">{validationMessage}</p>
+          ) : null}
+          <div className="flex justify-end">
+            <UpdatedButton
+              type={validationMessage ? "disabled" : "primary"}
+              variant="rounded"
+              className="h-12 min-w-[220px]"
+              isLoading={isPending}
+              disabled={Boolean(validationMessage) || isPending}
+              onClick={submit}
+            >
+              Submit Proposal
+            </UpdatedButton>
+          </div>
+        </div>
+      </FormCard.Footer>
+    </FormCard>
   );
 }

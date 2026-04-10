@@ -2,9 +2,14 @@ import { cache } from "react";
 import { prismaWeb2Client } from "@/app/lib/prisma";
 import Tenant from "@/lib/tenant/tenant";
 import type { Grant } from "./getGrants";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 export const getGrant = cache(
   async (grantSlug: string): Promise<Grant | null> => {
+    if (isVibdaoLocalRuntimeEnabled()) {
+      return null;
+    }
+
     const { slug } = Tenant.current();
 
     try {

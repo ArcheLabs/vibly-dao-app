@@ -105,9 +105,7 @@ export const DialogProvider: FC<Props> = ({ children }) => {
     <DialogContext.Provider value={setCurrentDialog}>
       <Modal
         open={!!currentDialog}
-        onClose={() =>
-          currentDialog?.type !== "SWITCH_NETWORK" && closeCurrentDialog()
-        }
+        onClose={() => closeCurrentDialog()}
         transparent={(currentDialog as { transparent?: boolean })?.transparent}
         disableDismiss={
           (currentDialog as { disableDismiss?: boolean })?.disableDismiss

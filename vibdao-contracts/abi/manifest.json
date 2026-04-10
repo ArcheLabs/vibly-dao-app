@@ -1,0 +1,57 @@
+{
+  "DonationController": {
+    "sourceName": "src/DonationController.sol",
+    "abiPath": "abi/DonationController.json",
+    "hasBytecode": true
+  },
+  "FellowshipPayroll": {
+    "sourceName": "src/FellowshipPayroll.sol",
+    "abiPath": "abi/FellowshipPayroll.json",
+    "hasBytecode": true
+  },
+  "MockDOT": {
+    "sourceName": "src/MockDOT.sol",
+    "abiPath": "abi/MockDOT.json",
+    "hasBytecode": true
+  },
+  "TreasuryVault": {
+    "sourceName": "src/TreasuryVault.sol",
+    "abiPath": "abi/TreasuryVault.json",
+    "hasBytecode": true
+  },
+  "VIBVotes": {
+    "sourceName": "src/VIBVotes.sol",
+    "abiPath": "abi/VIBVotes.json",
+    "hasBytecode": true
+  },
+  "VibGovernor": {
+    "sourceName": "src/VibGovernor.sol",
+    "abiPath": "abi/VibGovernor.json",
+    "hasBytecode": true
+  },
+  "VibTimelock": {
+    "sourceName": "src/VibTimelock.sol",
+    "abiPath": "abi/VibTimelock.json",
+    "hasBytecode": true
+  },
+  "IERC20": {
+    "sourceName": "src/interfaces/IERC20.sol",
+    "abiPath": "abi/IERC20.json",
+    "hasBytecode": false
+  },
+  "ITreasuryVault": {
+    "sourceName": "src/interfaces/ITreasuryVault.sol",
+    "abiPath": "abi/ITreasuryVault.json",
+    "hasBytecode": false
+  },
+  "IVIBVotes": {
+    "sourceName": "src/interfaces/IVIBVotes.sol",
+    "abiPath": "abi/IVIBVotes.json",
+    "hasBytecode": false
+  },
+  "Errors": {
+    "sourceName": "src/libraries/Errors.sol",
+    "abiPath": "abi/Errors.json",
+    "hasBytecode": true
+  }
+}

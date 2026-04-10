@@ -3,6 +3,8 @@ import { twMerge } from "tailwind-merge";
 import { useMemo } from "react";
 import Tenant from "./tenant/tenant";
 import { fallback, http } from "wagmi";
+import { publicEnv } from "@/lib/vibdao/public-env";
+import { VIBDAO_NETWORKS } from "@/lib/vibdao/networks";
 import {
   DERIVE_MAINNET_RPC,
   DERIVE_TESTNET_RPC,
@@ -491,43 +493,95 @@ export function toNumericChainId(
 }
 
 export const getTransportForChain = (chainId: number) => {
-  const alchemyId = getAlchemyId();
+  const shouldUseForkNode =
+    Boolean(FORK_NODE_URL) && publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK === "local";
+  const vibdaoRpc = publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_RPC_URL;
+  const localRpc = VIBDAO_NETWORKS.local.rpcUrl;
+  const resolveAlchemyRpc = (alchemyRpcUrl: string, publicRpcUrl: string) => {
+    try {
+      return alchemyRpcUrl.replace("{ALCHEMY_ID}", getAlchemyId());
+    } catch {
+      return publicRpcUrl;
+    }
+  };
 
   switch (chainId) {
+    case VIBDAO_NETWORKS.local.chainId:
+      return fallback([
+        http(localRpc),
+        http(localRpc.replace("127.0.0.1", "localhost")),
+      ]);
+    case publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_ID:
+      return fallback([
+        http(vibdaoRpc),
+        http(vibdaoRpc.replace("127.0.0.1", "localhost")),
+      ]);
+    case VIBDAO_NETWORKS.paseo.chainId:
+      return fallback([http(VIBDAO_NETWORKS.paseo.rpcUrl)]);
+    case VIBDAO_NETWORKS.mainnet.chainId:
+      return fallback([http(VIBDAO_NETWORKS.mainnet.rpcUrl)]);
     // mainnet
     case 1:
       return http(
-        FORK_NODE_URL || `https://eth-mainnet.g.alchemy.com/v2/${alchemyId}`
+        (shouldUseForkNode ? FORK_NODE_URL : undefined) ||
+          resolveAlchemyRpc(
+            "https://eth-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://ethereum-rpc.publicnode.com"
+          )
       );
     // optimism
     case 10:
       return http(
-        FORK_NODE_URL || `https://opt-mainnet.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://opt-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://mainnet.optimism.io"
+          )
       );
     // optimism sepolia
     case 11155420:
       return http(
-        FORK_NODE_URL || `https://opt-sepolia.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://opt-sepolia.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://sepolia.optimism.io"
+          )
       );
     // base
     case 8453:
       return http(
-        FORK_NODE_URL || `https://base-mainnet.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://base-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://mainnet.base.org"
+          )
       );
     // arbitrum one
     case 42161:
       return http(
-        FORK_NODE_URL || `https://arb-mainnet.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://arb-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://arb1.arbitrum.io/rpc"
+          )
       );
     // arbitrum sepolia
     case 421614:
       return http(
-        FORK_NODE_URL || `https://arb-sepolia.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://arb-sepolia.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://sepolia-rollup.arbitrum.io/rpc"
+          )
       );
     // sepolia
     case 11155111:
       return http(
-        FORK_NODE_URL || `https://eth-sepolia.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://eth-sepolia.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://ethereum-sepolia-rpc.publicnode.com"
+          )
       );
     // cyber
     case 7560:
@@ -541,7 +595,10 @@ export const getTransportForChain = (chainId: number) => {
       return fallback([
         http(
           FORK_NODE_URL ||
-            `https://scroll-mainnet.g.alchemy.com/v2/${alchemyId}`
+            resolveAlchemyRpc(
+              "https://scroll-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+              "https://rpc.scroll.io"
+            )
         ),
         http(FORK_NODE_URL || "https://rpc.scroll.io"),
       ]);
@@ -557,19 +614,31 @@ export const getTransportForChain = (chainId: number) => {
     // linea
     case 59144:
       return http(
-        FORK_NODE_URL || `https://linea-mainnet.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://linea-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://rpc.linea.build"
+          )
       );
 
     // linea sepolia
     case 59141:
       return http(
-        FORK_NODE_URL || `https://linea-sepolia.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://linea-sepolia.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://rpc.sepolia.linea.build"
+          )
       );
 
     // bsc (binance smart chain)
     case 56:
       return http(
-        FORK_NODE_URL || `https://bnb-mainnet.g.alchemy.com/v2/${alchemyId}`
+        FORK_NODE_URL ||
+          resolveAlchemyRpc(
+            "https://bnb-mainnet.g.alchemy.com/v2/{ALCHEMY_ID}",
+            "https://bsc-dataseed.binance.org"
+          )
       );
 
     // for each new dao with a new chainId add them here

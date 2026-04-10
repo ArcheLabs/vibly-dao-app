@@ -10,8 +10,10 @@ import { PermissionService } from "@/server/services/permission.service";
 import { authenticateApiUser } from "@/app/lib/auth/serverAuth";
 import { extractBearerTokenFromHeader } from "@/app/lib/auth/edgeAuth";
 import { verifyJwtAndGetAddress } from "@/app/proposals/draft/actions/siweAuth";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 export const revalidate = 0;
+export const dynamic = "force-dynamic";
 
 // Build dynamic schema based on grant's form_schema
 function buildDynamicSchema(grant: any) {
@@ -194,6 +196,13 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { grantSlug: string } }
 ) {
+  if (isVibdaoLocalRuntimeEnabled()) {
+    return NextResponse.json(
+      { error: "Grant applications are unavailable in local mode" },
+      { status: 404 }
+    );
+  }
+
   const { grantSlug } = params;
 
   try {

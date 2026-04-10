@@ -6,6 +6,8 @@ import { type Proposal } from "@/app/api/common/proposals/proposal";
 import { VotingPowerData } from "@/app/api/common/voting-power/votingPower";
 import { Delegate } from "@/app/api/common/delegates/delegate";
 import { Vote } from "@/app/api/common/votes/vote";
+import { useVibdaoWalletStatsContext } from "@/contexts/VibdaoWalletStatsContext";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 const useFetchAllForVoting = ({
   proposal,
@@ -15,9 +17,10 @@ const useFetchAllForVoting = ({
   blockNumber?: number;
 }) => {
   const { address } = useAccount();
+  const vibdaoWalletStats = useVibdaoWalletStatsContext();
   const finalBlockNumber = blockNumber ?? proposal.snapshotBlockNumber;
 
-  const { data, isSuccess, isPending } = useQuery<{
+  const query = useQuery<{
     votingPower: VotingPowerData | null;
     chains: string[][] | null;
     delegate: Delegate | null;
@@ -46,7 +49,19 @@ const useFetchAllForVoting = ({
     },
   });
 
-  return { data, isSuccess, isPending };
+  const data =
+    isVibdaoLocalRuntimeEnabled() && vibdaoWalletStats.address
+      ? {
+          ...query.data,
+          votingPower: {
+            directVP: vibdaoWalletStats.balance.toString(),
+            advancedVP: "0",
+            totalVP: vibdaoWalletStats.votingPower.toString(),
+          },
+        }
+      : query.data;
+
+  return { data, isSuccess: query.isSuccess, isPending: query.isPending };
 };
 
 export default useFetchAllForVoting;

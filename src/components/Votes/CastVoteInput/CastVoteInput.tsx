@@ -39,6 +39,7 @@ import { useOpenDialog } from "@/components/Dialogs/DialogProvider/DialogProvide
 import shareIcon from "@/icons/share.svg";
 import { format, formatDistanceToNow } from "date-fns";
 import { useVotableSupply } from "@/hooks/useVotableSupply";
+import { friendlyContractError } from "@/lib/vibdao/errors";
 
 type Props = {
   proposal: Proposal;
@@ -162,6 +163,7 @@ function CastVoteInputContent({
     : null;
 
   const showSuccessMessage = isSuccess || missingVote === "NONE";
+  const friendlyError = isError ? friendlyContractError(error) : null;
 
   // Gas relay settings
   const isGasRelayEnabled = ui.toggle("sponsoredVote")?.enabled === true;
@@ -221,7 +223,7 @@ function CastVoteInputContent({
           )}
           {isError && (
             <ErrorState
-              message="Error submitting vote"
+              message={friendlyError?.text ?? "Error submitting vote"}
               error={error}
               button1={
                 isGasRelayLive && !fallbackToStandardVote
