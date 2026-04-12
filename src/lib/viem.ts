@@ -24,10 +24,7 @@ import {
   deriveTestnet,
 } from "@/lib/tenant/configs/contracts/derive";
 import Tenant from "@/lib/tenant/tenant";
-import {
-  getVibdaoChain,
-  VIBDAO_NETWORKS,
-} from "@/lib/vibdao/networks";
+import { getVibdaoChain, VIBDAO_NETWORKS } from "@/lib/vibdao/networks";
 import { publicEnv } from "@/lib/vibdao/public-env";
 
 const vibdaoLocalChain = getVibdaoChain(VIBDAO_NETWORKS.local);

@@ -7,7 +7,11 @@ import { useAccount } from "wagmi";
 import { useOpenDialog } from "@/components/Dialogs/DialogProvider/DialogProvider";
 import Tenant from "@/lib/tenant/tenant";
 
-export function ConnectButton({ isVibdaoLocalMode = false }: { isVibdaoLocalMode?: boolean }) {
+export function ConnectButton({
+  isVibdaoLocalMode = false,
+}: {
+  isVibdaoLocalMode?: boolean;
+}) {
   const { contracts } = Tenant.current();
   const { chainId, address } = useAccount();
   const openDialog = useOpenDialog();

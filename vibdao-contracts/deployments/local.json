@@ -1,6 +1,10 @@
 {
   "chainId": 31337,
   "rpcUrl": "http://127.0.0.1:8545",
+  "donationAssetType": "erc20",
+  "donationAssetAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "donationAssetSymbol": "DOT",
+  "deploymentBlock": "1",
   "MockDOT": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
   "TreasuryVault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
   "FellowshipPayroll": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
@@ -8,13 +12,51 @@
   "VIBVotes": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
   "VibGovernor": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
   "DonationController": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+  "deployments": {
+    "MockDOT": {
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "txHash": "0x43120c08ae626f61ed391b79f4cab203295fb53bb7ef1694b22a964645e68275",
+      "blockNumber": "1"
+    },
+    "TreasuryVault": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "txHash": "0xfc5b9cf909f22b181044fb19761eec499a9a22199bf719416d4aa1d90f1bf184",
+      "blockNumber": "2"
+    },
+    "FellowshipPayroll": {
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "txHash": "0xc64a28bf1a4179c7bbbc340543f1da9378abb71f7bc29f023e832aa715435a3a",
+      "blockNumber": "3"
+    },
+    "VibTimelock": {
+      "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+      "txHash": "0xd97f75b796d47268b6c63458112fda1fe9950bba258d2998accd5b6e6b78dfb4",
+      "blockNumber": "4"
+    },
+    "VIBVotes": {
+      "address": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+      "txHash": "0xae12bafce24ec46c3260e7fc50bbcd48707760119249bba089a22789d0ca3af9",
+      "blockNumber": "5"
+    },
+    "VibGovernor": {
+      "address": "0x0165878A594ca255338adfa4d48449f69242Eb8F",
+      "txHash": "0x96dd2b7eeca1906c03466216504ddb422e1f865b1b22ee5fd77240e2aedd8151",
+      "blockNumber": "7"
+    },
+    "DonationController": {
+      "address": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+      "txHash": "0x1e168d308ecfa2225ad797f953b2c419b79027544fcddcb0b2f396d980660cc8",
+      "blockNumber": "6"
+    }
+  },
   "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
   "params": {
     "blocksPerMonth": "100",
     "votingDelay": "1",
     "votingPeriod": "10",
-    "proposalThreshold": "100000000000000000000",
+    "proposalThreshold": "1000000000000000000",
     "quorumNumerator": "10",
-    "minDelay": "86400"
+    "minDelay": "86400",
+    "initialFellows": []
   }
 }

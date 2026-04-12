@@ -40,7 +40,9 @@ export function SwitchNetwork({
           void switchChainAsync({ chainId: chain.id })
             .catch((err) => {
               const message =
-                err instanceof Error ? err.message : "Failed to switch network.";
+                err instanceof Error
+                  ? err.message
+                  : "Failed to switch network.";
               setError(message);
             })
             .finally(() => {
@@ -50,11 +52,7 @@ export function SwitchNetwork({
       >
         {isPending ? "Switching..." : `Switch to ${chain.name}`}
       </Button>
-      <Button
-        variant="ghost"
-        className="text-secondary"
-        onClick={closeDialog}
-      >
+      <Button variant="ghost" className="text-secondary" onClick={closeDialog}>
         Dismiss
       </Button>
       {error ? <p className="text-sm text-negative">{error}</p> : null}

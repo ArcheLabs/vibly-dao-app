@@ -23,9 +23,7 @@ const VibdaoWalletStatsContext = createContext<VibdaoWalletStatsContextValue>({
   isFetching: false,
 });
 
-export function VibdaoWalletStatsProvider({
-  children,
-}: PropsWithChildren) {
+export function VibdaoWalletStatsProvider({ children }: PropsWithChildren) {
   const { address } = useAccount();
   const { data, isFetching } = useVibdaoWalletStats(address);
 

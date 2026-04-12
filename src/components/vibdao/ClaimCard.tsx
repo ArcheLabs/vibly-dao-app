@@ -23,7 +23,10 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
   );
   const [claimable, setClaimable] = useState<string>("0");
   const [isActiveFellow, setIsActiveFellow] = useState(false);
-  const [message, setMessage] = useState<{ text: string; level: ErrorLevel } | null>(null);
+  const [message, setMessage] = useState<{
+    text: string;
+    level: ErrorLevel;
+  } | null>(null);
   const salarySymbol = contracts.donationAsset.symbol;
 
   useEffect(() => {
@@ -112,7 +115,9 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
           </strong>
         </div>
         <div className="flex items-center justify-between gap-4 rounded-lg border border-line bg-wash px-4 py-3">
-          <span className="text-sm text-secondary">Claimable {salarySymbol}</span>
+          <span className="text-sm text-secondary">
+            Claimable {salarySymbol}
+          </span>
           <strong className="text-lg font-semibold text-primary">
             {formatTokenAmount(claimable)}
           </strong>

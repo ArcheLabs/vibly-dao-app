@@ -235,100 +235,100 @@ export function MobileNavMenu({
           {/* Links Section */}
           {!isVibdaoLocalMode &&
             (changeLogLink ||
-            bugsLink ||
-            discordLink ||
-            twitterLink ||
-            farcasterLink) && (
-            <div className="p-8 border-b border-line flex flex-col justify-center items-start gap-2.5">
-              <div className="flex flex-col justify-center items-start gap-6 font-medium">
-                {governanceForumLink && (
-                  <a
-                    href={governanceForumLink.url}
-                    rel="noreferrer nonopener"
-                    target="_blank"
-                    className="text-center"
-                  >
-                    {governanceForumLink.title}
-                  </a>
-                )}
-                {bugsLink && (
-                  <a
-                    href={bugsLink.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="justify-start"
-                  >
-                    {bugsLink.title}
-                  </a>
-                )}
-                {changeLogLink && (
-                  <Link href={changeLogLink.url} className="justify-start">
-                    {changeLogLink.title}
-                  </Link>
-                )}
-                {faqLink && (
-                  <a
-                    href={faqLink.url}
-                    rel="noreferrer nonopener"
-                    target="_blank"
-                    className="justify-start"
-                  >
-                    {faqLink.title}
-                  </a>
-                )}
-                {agoraLink && (
-                  <a
-                    href={agoraLink.url}
-                    rel="noreferrer nonopener"
-                    target="_blank"
-                    className="justify-start"
-                  >
-                    {agoraLink.title}
-                  </a>
-                )}
-                {discordLink && (
-                  <a
-                    href={discordLink.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-6 h-6"
-                  >
-                    <Image
-                      src={discordIcon.src}
-                      alt="Discord"
-                      width={24}
-                      height={24}
-                    />
-                  </a>
-                )}
-                {twitterLink && (
-                  <a
-                    href={twitterLink.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-6 h-6"
-                  >
-                    <Image src={XIcon} alt="Twitter" width={24} height={24} />
-                  </a>
-                )}
-                {farcasterLink && (
-                  <a
-                    href={farcasterLink.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-6 h-6"
-                  >
-                    <Image
-                      src={FarcasterIcon}
-                      alt="Farcaster"
-                      width={24}
-                      height={24}
-                    />
-                  </a>
-                )}
+              bugsLink ||
+              discordLink ||
+              twitterLink ||
+              farcasterLink) && (
+              <div className="p-8 border-b border-line flex flex-col justify-center items-start gap-2.5">
+                <div className="flex flex-col justify-center items-start gap-6 font-medium">
+                  {governanceForumLink && (
+                    <a
+                      href={governanceForumLink.url}
+                      rel="noreferrer nonopener"
+                      target="_blank"
+                      className="text-center"
+                    >
+                      {governanceForumLink.title}
+                    </a>
+                  )}
+                  {bugsLink && (
+                    <a
+                      href={bugsLink.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="justify-start"
+                    >
+                      {bugsLink.title}
+                    </a>
+                  )}
+                  {changeLogLink && (
+                    <Link href={changeLogLink.url} className="justify-start">
+                      {changeLogLink.title}
+                    </Link>
+                  )}
+                  {faqLink && (
+                    <a
+                      href={faqLink.url}
+                      rel="noreferrer nonopener"
+                      target="_blank"
+                      className="justify-start"
+                    >
+                      {faqLink.title}
+                    </a>
+                  )}
+                  {agoraLink && (
+                    <a
+                      href={agoraLink.url}
+                      rel="noreferrer nonopener"
+                      target="_blank"
+                      className="justify-start"
+                    >
+                      {agoraLink.title}
+                    </a>
+                  )}
+                  {discordLink && (
+                    <a
+                      href={discordLink.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-6 h-6"
+                    >
+                      <Image
+                        src={discordIcon.src}
+                        alt="Discord"
+                        width={24}
+                        height={24}
+                      />
+                    </a>
+                  )}
+                  {twitterLink && (
+                    <a
+                      href={twitterLink.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-6 h-6"
+                    >
+                      <Image src={XIcon} alt="Twitter" width={24} height={24} />
+                    </a>
+                  )}
+                  {farcasterLink && (
+                    <a
+                      href={farcasterLink.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-6 h-6"
+                    >
+                      <Image
+                        src={FarcasterIcon}
+                        alt="Farcaster"
+                        width={24}
+                        height={24}
+                      />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {/* Agora Logo Section */}
           <div className="p-8 bg-neutral-50 flex justify-start items-center gap-2">

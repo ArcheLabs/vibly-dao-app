@@ -9,7 +9,9 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   try {
     if (isVibdaoLocalRuntimeEnabled()) {
-      return NextResponse.json({ transactions: [] satisfies ExecutionTransaction[] });
+      return NextResponse.json({
+        transactions: [] satisfies ExecutionTransaction[],
+      });
     }
 
     const { namespace } = Tenant.current();

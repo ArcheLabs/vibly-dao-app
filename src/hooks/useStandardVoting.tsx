@@ -110,7 +110,18 @@ const useStandardVoting = ({
     };
 
     vote();
-  }, [address, contracts.governor.abi, contracts.governor.address, contracts.governor.chain.id, missingVote, params, proposalId, reason, standardVote, support]);
+  }, [
+    address,
+    contracts.governor.abi,
+    contracts.governor.address,
+    contracts.governor.chain.id,
+    missingVote,
+    params,
+    proposalId,
+    reason,
+    standardVote,
+    support,
+  ]);
 
   return {
     isLoading: standardVoteLoading,

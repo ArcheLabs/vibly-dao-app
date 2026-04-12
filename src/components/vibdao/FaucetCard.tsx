@@ -6,9 +6,7 @@ import { usePublicClient } from "wagmi";
 import type { ClientContracts } from "@/lib/vibdao/contracts";
 import type { FriendlyError } from "@/lib/vibdao/errors";
 import { formatTokenAmount } from "@/lib/vibdao/format";
-import {
-  getPublicClient,
-} from "./useWallet";
+import { getPublicClient } from "./useWallet";
 import { useOnchainAction } from "./useOnchainAction";
 
 type FaucetCardProps = {
@@ -31,7 +29,10 @@ export function FaucetCard({ contracts }: FaucetCardProps) {
   useEffect(() => {
     if (isNativeDonation || !dotAddress || !wallet.account) return;
 
-    const fallbackPublicClient = getPublicClient(contracts.chainId, contracts.rpcUrl);
+    const fallbackPublicClient = getPublicClient(
+      contracts.chainId,
+      contracts.rpcUrl
+    );
     void (publicClient ?? fallbackPublicClient)
       .readContract({
         address: dotAddress,
@@ -108,13 +109,15 @@ export function FaucetCard({ contracts }: FaucetCardProps) {
       </div>
       <div className="flex flex-col gap-4">
         <p className="text-sm leading-6 text-secondary">
-          Mint test {contracts.donationAsset.symbol} tokens to your connected wallet. These tokens can then
-          be donated to receive VIB voting power.
+          Mint test {contracts.donationAsset.symbol} tokens to your connected
+          wallet. These tokens can then be donated to receive VIB voting power.
         </p>
 
         {wallet.account && balance !== null && (
           <div className="flex items-center justify-between gap-4 rounded-lg border border-line bg-wash px-4 py-3">
-            <span className="text-sm text-secondary">Your {contracts.donationAsset.symbol} Balance</span>
+            <span className="text-sm text-secondary">
+              Your {contracts.donationAsset.symbol} Balance
+            </span>
             <strong className="text-lg font-semibold text-primary">
               {formatTokenAmount(balance)}
             </strong>

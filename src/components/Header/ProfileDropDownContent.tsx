@@ -126,7 +126,7 @@ export const ProfileDropDownContent = ({
     !hasDelegated;
   const displayedVotingPower = isVibdaoRuntime
     ? BigInt(votingPower || 0)
-    : (delegate?.votingPower.total || BigInt(0));
+    : delegate?.votingPower.total || BigInt(0);
 
   const renderDelegteesInfo = () => {
     if (!hasDelegated) return null;

@@ -83,8 +83,7 @@ function getOrCreatePrismaClient(
     return createUnavailableClient(which);
   }
 
-  const globalKey =
-    which === "WEB2" ? "prismaWeb2Client" : "prismaWeb3Client";
+  const globalKey = which === "WEB2" ? "prismaWeb2Client" : "prismaWeb3Client";
 
   if (process.env.NODE_ENV === "production") {
     return makePrismaClient(databaseUrl) as PrismaClient;

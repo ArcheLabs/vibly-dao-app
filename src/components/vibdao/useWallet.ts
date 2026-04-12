@@ -138,15 +138,15 @@ export function useWallet(chainId: number, rpcUrl: string) {
         method: "wallet_addEthereumChain",
         params: [
           {
-              chainId: targetChainHex,
-              chainName: publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_NAME,
-              nativeCurrency: {
-                name: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
-                symbol: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
-                decimals: 18,
-              },
-              rpcUrls: getCandidateRpcUrls(rpcUrl),
-              blockExplorerUrls: [],
+            chainId: targetChainHex,
+            chainName: publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_NAME,
+            nativeCurrency: {
+              name: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
+              symbol: publicEnv.NEXT_PUBLIC_VIBDAO_NATIVE_TOKEN_SYMBOL,
+              decimals: 18,
+            },
+            rpcUrls: getCandidateRpcUrls(rpcUrl),
+            blockExplorerUrls: [],
           },
         ],
       });

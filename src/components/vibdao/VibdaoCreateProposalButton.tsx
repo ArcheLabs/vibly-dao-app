@@ -41,7 +41,9 @@ export function VibdaoCreateProposalButton() {
 
     setIsChecking(true);
     try {
-      const response = await fetch("/api/vibdao/contracts", { cache: "no-store" });
+      const response = await fetch("/api/vibdao/contracts", {
+        cache: "no-store",
+      });
       if (!response.ok) {
         throw new Error("Failed to load VibDAO contract configuration.");
       }
@@ -62,12 +64,12 @@ export function VibdaoCreateProposalButton() {
         Promise.resolve(
           vibdaoWalletStats.address?.toLowerCase() === address.toLowerCase()
             ? vibdaoWalletStats.votingPower
-            : ((client.readContract({
+            : (client.readContract({
                 address: contracts.addresses.vibToken,
                 abi: contracts.abi.vibToken,
                 functionName: "getVotes",
                 args: [address as `0x${string}`],
-              }) as Promise<bigint>))
+              }) as Promise<bigint>)
         ),
         client.readContract({
           address: contracts.addresses.payroll,
@@ -87,7 +89,9 @@ export function VibdaoCreateProposalButton() {
       router.push("/proposals/create-proposal");
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to prepare proposal creation."
+        error instanceof Error
+          ? error.message
+          : "Failed to prepare proposal creation."
       );
     } finally {
       setIsChecking(false);

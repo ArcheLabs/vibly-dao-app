@@ -38,17 +38,31 @@ export default async function ClaimPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
                 <Coins className="h-5 w-5 text-primary" />
               </div>
-              <h2 className="text-lg font-semibold text-primary">Claim Rules</h2>
+              <h2 className="text-lg font-semibold text-primary">
+                Claim Rules
+              </h2>
             </div>
             <p className="text-sm leading-6 text-secondary">
-              Salary claims are available only to active fellows after the payroll
-              contract accrues releasable funds.
+              Salary claims are available only to active fellows after the
+              payroll contract accrues releasable funds.
             </p>
             <ul className="space-y-3 text-sm leading-6 text-secondary">
-              <li>Only the connected fellow address can withdraw its own accrued salary.</li>
-              <li>Claimed funds are paid in {salarySymbol} from the treasury payroll stream.</li>
-              <li>Newly executed fellow proposals may need one more indexed block before claimable amounts refresh.</li>
-              <li>Recent claims appear below after the indexer syncs the transaction.</li>
+              <li>
+                Only the connected fellow address can withdraw its own accrued
+                salary.
+              </li>
+              <li>
+                Claimed funds are paid in {salarySymbol} from the treasury
+                payroll stream.
+              </li>
+              <li>
+                Newly executed fellow proposals may need one more indexed block
+                before claimable amounts refresh.
+              </li>
+              <li>
+                Recent claims appear below after the indexer syncs the
+                transaction.
+              </li>
             </ul>
           </div>
         </div>
@@ -61,7 +75,9 @@ export default async function ClaimPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
                 <History className="h-5 w-5 text-primary" />
               </div>
-              <h2 className="text-xl font-semibold text-primary">Recent Claims</h2>
+              <h2 className="text-xl font-semibold text-primary">
+                Recent Claims
+              </h2>
             </div>
             <p className="text-sm leading-6 text-secondary">
               Salary withdrawals that have already been executed on the current
@@ -84,7 +100,9 @@ export default async function ClaimPage() {
                     key={claim.id}
                     className="border-b border-line/60 transition-colors hover:bg-wash"
                   >
-                    <td className="py-3 pr-4">{shortenAddress(claim.member)}</td>
+                    <td className="py-3 pr-4">
+                      {shortenAddress(claim.member)}
+                    </td>
                     <td className="py-3 pr-4">
                       {formatTokenAmount(claim.amount)} {salarySymbol}
                     </td>

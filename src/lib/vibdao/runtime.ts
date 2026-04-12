@@ -1,6 +1,10 @@
 import type { DaoSlug } from "@prisma/client";
 import { TENANT_NAMESPACES, ZERO_ADDRESS } from "@/lib/constants";
-import type { TenantContracts, TenantNamespace, TenantToken } from "@/lib/types";
+import type {
+  TenantContracts,
+  TenantNamespace,
+  TenantToken,
+} from "@/lib/types";
 import { TenantContract } from "@/lib/tenant/tenantContract";
 import { TenantUI } from "@/lib/tenant/tenantUI";
 import { createTokenContract } from "@/lib/tokenUtils";
@@ -49,87 +53,90 @@ function createNoopContract() {
 
 function createLocalUI(localToken: TenantToken) {
   return new TenantUI({
-  title: "VibDAO Governance",
-  logo: optimismLogo,
-  pages: [
-    {
-      route: "/",
-      title: "VibDAO governance",
-      description: "DAO workflows backed by the Vibly contracts and indexer.",
-      hero: optimismHero,
-      meta: {
-        title: "VibDAO Governance",
+    title: "VibDAO Governance",
+    logo: optimismLogo,
+    pages: [
+      {
+        route: "/",
+        title: "VibDAO governance",
         description: "DAO workflows backed by the Vibly contracts and indexer.",
-        imageTitle: "VibDAO Governance",
-        imageDescription: "DAO workflows backed by the Vibly contracts and indexer.",
+        hero: optimismHero,
+        meta: {
+          title: "VibDAO Governance",
+          description:
+            "DAO workflows backed by the Vibly contracts and indexer.",
+          imageTitle: "VibDAO Governance",
+          imageDescription:
+            "DAO workflows backed by the Vibly contracts and indexer.",
+        },
       },
-    },
-    {
-      route: "proposals",
-      title: "VibDAO proposals",
-      description: "Review, create, and execute VibDAO governance proposals.",
-      hero: optimismHero,
-      meta: {
-        title: "VibDAO Proposals",
-        description: "Review and manage VibDAO governance proposals.",
-        imageTitle: "VibDAO Proposals",
-        imageDescription: "Review and manage VibDAO governance proposals.",
+      {
+        route: "proposals",
+        title: "VibDAO proposals",
+        description: "Review, create, and execute VibDAO governance proposals.",
+        hero: optimismHero,
+        meta: {
+          title: "VibDAO Proposals",
+          description: "Review and manage VibDAO governance proposals.",
+          imageTitle: "VibDAO Proposals",
+          imageDescription: "Review and manage VibDAO governance proposals.",
+        },
       },
-    },
-    {
-      route: "delegates",
-      title: "VibDAO delegates",
-      description: "Explore governance participants and their activity.",
-      hero: optimismHero,
-      meta: {
-        title: "VibDAO Delegates",
+      {
+        route: "delegates",
+        title: "VibDAO delegates",
         description: "Explore governance participants and their activity.",
-        imageTitle: "VibDAO Delegates",
-        imageDescription: "Explore governance participants and their activity.",
+        hero: optimismHero,
+        meta: {
+          title: "VibDAO Delegates",
+          description: "Explore governance participants and their activity.",
+          imageTitle: "VibDAO Delegates",
+          imageDescription:
+            "Explore governance participants and their activity.",
+        },
       },
+    ],
+    tokens: [localToken],
+    tacticalStrings: {
+      myBalance: "My VIB balance",
     },
-  ],
-  tokens: [localToken],
-  tacticalStrings: {
-    myBalance: "My VIB balance",
-  },
-  assets: {
-    success: successImage,
-    pending: pendingImage,
-    delegate: delegateImage,
-  },
-  customization: {
-    primary: "0 0 0",
-    secondary: "64 64 64",
-    tertiary: "115 115 115",
-    neutral: "255 255 255",
-    wash: "255 255 255",
-    line: "229 229 229",
-    positive: "97 209 97",
-    negative: "226 54 54",
-    brandPrimary: "0 0 0",
-    brandSecondary: "255 255 255",
-    tokenAmountFont: "font-chivoMono",
-  },
-  toggles: [
-    { name: "proposals", enabled: true },
-    { name: "delegates", enabled: true },
-    { name: "proposal-lifecycle", enabled: true },
-    { name: "delegation-encouragement", enabled: false },
-    { name: "forums", enabled: false },
-    { name: "email-subscriptions", enabled: false },
-    { name: "show-ens-text-records", enabled: false },
-    { name: "show-efp-stats", enabled: false },
-    { name: "show-delegate-badges", enabled: false },
-    { name: "staking", enabled: false },
-    { name: "retropgf", enabled: false },
-    { name: "grants", enabled: false },
-    { name: "info", enabled: false },
-    { name: "coming-soon", enabled: false },
-    { name: "use-archive-for-proposals", enabled: false },
-    { name: "use-archive-for-proposal-details", enabled: false },
-    { name: "include-nonivotes", enabled: false },
-  ],
+    assets: {
+      success: successImage,
+      pending: pendingImage,
+      delegate: delegateImage,
+    },
+    customization: {
+      primary: "0 0 0",
+      secondary: "64 64 64",
+      tertiary: "115 115 115",
+      neutral: "255 255 255",
+      wash: "255 255 255",
+      line: "229 229 229",
+      positive: "97 209 97",
+      negative: "226 54 54",
+      brandPrimary: "0 0 0",
+      brandSecondary: "255 255 255",
+      tokenAmountFont: "font-chivoMono",
+    },
+    toggles: [
+      { name: "proposals", enabled: true },
+      { name: "delegates", enabled: true },
+      { name: "proposal-lifecycle", enabled: true },
+      { name: "delegation-encouragement", enabled: false },
+      { name: "forums", enabled: false },
+      { name: "email-subscriptions", enabled: false },
+      { name: "show-ens-text-records", enabled: false },
+      { name: "show-efp-stats", enabled: false },
+      { name: "show-delegate-badges", enabled: false },
+      { name: "staking", enabled: false },
+      { name: "retropgf", enabled: false },
+      { name: "grants", enabled: false },
+      { name: "info", enabled: false },
+      { name: "coming-soon", enabled: false },
+      { name: "use-archive-for-proposals", enabled: false },
+      { name: "use-archive-for-proposal-details", enabled: false },
+      { name: "include-nonivotes", enabled: false },
+    ],
   });
 }
 

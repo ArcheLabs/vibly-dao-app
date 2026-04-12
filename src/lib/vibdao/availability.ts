@@ -1,16 +1,13 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { Client } from 'pg';
+import fs from "node:fs";
+import path from "node:path";
+import { Client } from "pg";
 import {
   env,
   getDatabaseName,
   getDeploymentName,
   getNetworkProfile,
-} from './env';
-import {
-  type VibdaoNetwork,
-  VIBDAO_NETWORK_ORDER,
-} from './networks';
+} from "./env";
+import { type VibdaoNetwork, VIBDAO_NETWORK_ORDER } from "./networks";
 
 export type VibdaoNetworkStatus = {
   network: VibdaoNetwork;
@@ -22,14 +19,14 @@ function getContractsRoot(): string {
   const configuredDir = env.VIBDAO_CONTRACTS_DIR;
   const candidates = [
     path.resolve(process.cwd(), configuredDir),
-    path.resolve(process.cwd(), '..', configuredDir),
-    path.resolve(process.cwd(), '..', '..', configuredDir),
-    path.resolve(process.cwd(), '..', '..', '..', configuredDir),
+    path.resolve(process.cwd(), "..", configuredDir),
+    path.resolve(process.cwd(), "..", "..", configuredDir),
+    path.resolve(process.cwd(), "..", "..", "..", configuredDir),
   ];
 
   for (const candidate of candidates) {
-    const hasDeployments = fs.existsSync(path.join(candidate, 'deployments'));
-    const hasAbi = fs.existsSync(path.join(candidate, 'abi'));
+    const hasDeployments = fs.existsSync(path.join(candidate, "deployments"));
+    const hasAbi = fs.existsSync(path.join(candidate, "abi"));
     if (hasDeployments && hasAbi) return candidate;
   }
 
@@ -40,7 +37,7 @@ function hasDeployment(network: VibdaoNetwork): boolean {
   const root = getContractsRoot();
   const deploymentPath = path.join(
     root,
-    'deployments',
+    "deployments",
     `${getDeploymentName(network)}.json`
   );
   return fs.existsSync(deploymentPath);
@@ -79,23 +76,23 @@ async function hasRpc(network: VibdaoNetwork): Promise<boolean> {
 
   try {
     const response = await fetch(getNetworkProfile(network).rpcUrl, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'content-type': 'application/json',
+        "content-type": "application/json",
       },
       body: JSON.stringify({
         id: 1,
-        jsonrpc: '2.0',
-        method: 'eth_chainId',
+        jsonrpc: "2.0",
+        method: "eth_chainId",
         params: [],
       }),
       signal: controller.signal,
-      cache: 'no-store',
+      cache: "no-store",
     });
 
     if (!response.ok) return false;
     const payload = (await response.json()) as { result?: string };
-    return typeof payload.result === 'string' && payload.result.length > 0;
+    return typeof payload.result === "string" && payload.result.length > 0;
   } catch {
     return false;
   } finally {
@@ -103,22 +100,24 @@ async function hasRpc(network: VibdaoNetwork): Promise<boolean> {
   }
 }
 
-export async function getVibdaoNetworkStatuses(): Promise<VibdaoNetworkStatus[]> {
+export async function getVibdaoNetworkStatuses(): Promise<
+  VibdaoNetworkStatus[]
+> {
   const statuses: VibdaoNetworkStatus[] = [];
 
   for (const network of VIBDAO_NETWORK_ORDER) {
     const reasons: string[] = [];
 
     if (!hasDeployment(network)) {
-      reasons.push('missing deployment');
+      reasons.push("missing deployment");
     }
 
     if (!(await hasDatabase(network))) {
-      reasons.push('missing database');
+      reasons.push("missing database");
     }
 
     if (!(await hasRpc(network))) {
-      reasons.push('rpc unavailable');
+      reasons.push("rpc unavailable");
     }
 
     statuses.push({

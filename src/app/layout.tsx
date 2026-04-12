@@ -180,7 +180,11 @@ export default async function RootLayout({
       <NuqsAdapter>
         <DevTenantProvider>
           <ClientLayout miradorWebApiKey={miradorWebApiKey}>
-            {isVibdaoLocalMode ? content : <ForumPermissionsProvider>{content}</ForumPermissionsProvider>}
+            {isVibdaoLocalMode ? (
+              content
+            ) : (
+              <ForumPermissionsProvider>{content}</ForumPermissionsProvider>
+            )}
             {!isVibdaoLocalMode && <TenantSwitcher />}
           </ClientLayout>
         </DevTenantProvider>

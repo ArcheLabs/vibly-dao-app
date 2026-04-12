@@ -1,28 +1,35 @@
-'use client';
+"use client";
 
-import { startTransition, useState } from 'react';
-import { publicEnv } from '@/lib/vibdao/public-env';
-import { useWallet } from './useWallet';
+import { startTransition, useState } from "react";
+import { publicEnv } from "@/lib/vibdao/public-env";
+import { useWallet } from "./useWallet";
 
 async function rpc(method: string, params: unknown[] = []) {
   const provider = window.ethereum;
-  if (!provider) throw new Error('No injected wallet found');
+  if (!provider) throw new Error("No injected wallet found");
   return provider.request({ method, params });
 }
 
 export function DevChainControls() {
-  const wallet = useWallet(publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_ID, publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_RPC_URL);
+  const wallet = useWallet(
+    publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_ID,
+    publicEnv.NEXT_PUBLIC_VIBDAO_CHAIN_RPC_URL
+  );
   const [message, setMessage] = useState<string | null>(null);
 
   const run = (label: string, action: () => Promise<void>) => {
     startTransition(() => {
       void action()
         .then(() => setMessage(`${label} completed`))
-        .catch((error) => setMessage(error instanceof Error ? error.message : 'Chain action failed'));
+        .catch((error) =>
+          setMessage(
+            error instanceof Error ? error.message : "Chain action failed"
+          )
+        );
     });
   };
 
-  if (!wallet.hasProvider || publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK !== 'local') {
+  if (!wallet.hasProvider || publicEnv.NEXT_PUBLIC_VIBDAO_NETWORK !== "local") {
     return null;
   }
 
@@ -34,16 +41,16 @@ export function DevChainControls() {
       <div className="flex flex-wrap gap-3">
         <button
           className="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-white px-4 text-sm font-medium text-primary transition-colors hover:bg-wash"
-          onClick={() => run('Mined 1 block', async () => void rpc('evm_mine'))}
+          onClick={() => run("Mined 1 block", async () => void rpc("evm_mine"))}
         >
           Mine 1 Block
         </button>
         <button
           className="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-white px-4 text-sm font-medium text-primary transition-colors hover:bg-wash"
           onClick={() =>
-            run('Mined 20 blocks', async () => {
+            run("Mined 20 blocks", async () => {
               for (let i = 0; i < 20; i += 1) {
-                await rpc('evm_mine');
+                await rpc("evm_mine");
               }
             })
           }
@@ -53,16 +60,18 @@ export function DevChainControls() {
         <button
           className="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-white px-4 text-sm font-medium text-primary transition-colors hover:bg-wash"
           onClick={() =>
-            run('Advanced 24 hours', async () => {
-              await rpc('evm_increaseTime', [24 * 60 * 60]);
-              await rpc('evm_mine');
+            run("Advanced 24 hours", async () => {
+              await rpc("evm_increaseTime", [24 * 60 * 60]);
+              await rpc("evm_mine");
             })
           }
         >
           +24h Timelock
         </button>
       </div>
-      {message ? <p className="text-sm leading-6 text-secondary">{message}</p> : null}
+      {message ? (
+        <p className="text-sm leading-6 text-secondary">{message}</p>
+      ) : null}
     </div>
   );
 }

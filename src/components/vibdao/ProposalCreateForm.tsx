@@ -50,13 +50,16 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
     proposalType === "AddFellowProposal" ||
     proposalType === "RemoveFellowProposal" ||
     proposalType === "UpdateSalaryProposal";
-  const showSalary = proposalType === "AddFellowProposal" || proposalType === "UpdateSalaryProposal";
+  const showSalary =
+    proposalType === "AddFellowProposal" ||
+    proposalType === "UpdateSalaryProposal";
   const showGrantAmount = proposalType === "GrantProposal";
   const showMinimumDonation = proposalType === "UpdateMinimumDonationProposal";
 
   const validationMessage = useMemo(() => {
     if (!title.trim()) return "Title is required.";
-    if (showRecipient && !recipient.trim()) return "Grant recipient is required.";
+    if (showRecipient && !recipient.trim())
+      return "Grant recipient is required.";
     if (
       showRecipient &&
       (!isAddress(recipient as `0x${string}`) ||
@@ -64,7 +67,8 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
     ) {
       return "Grant recipient must be a valid wallet address.";
     }
-    if (showMember && !member.trim()) return "Fellow member address is required.";
+    if (showMember && !member.trim())
+      return "Fellow member address is required.";
     if (
       showMember &&
       (!isAddress(member as `0x${string}`) ||
@@ -190,7 +194,9 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
           <p className="text-xs font-semibold uppercase tracking-[0.18em]">
             Onchain Proposal
           </p>
-          <h3 className="text-xl font-semibold text-primary">Create Proposal</h3>
+          <h3 className="text-xl font-semibold text-primary">
+            Create Proposal
+          </h3>
           <p className="text-sm leading-6 text-secondary">
             Submit a governance action directly to the VibDAO governor using the
             connected wallet on the active network.
@@ -213,8 +219,12 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
             >
               <option value="GrantProposal">Grant Proposal</option>
               <option value="AddFellowProposal">Add Fellow Proposal</option>
-              <option value="RemoveFellowProposal">Remove Fellow Proposal</option>
-              <option value="UpdateSalaryProposal">Update Salary Proposal</option>
+              <option value="RemoveFellowProposal">
+                Remove Fellow Proposal
+              </option>
+              <option value="UpdateSalaryProposal">
+                Update Salary Proposal
+              </option>
               <option value="UpdateMinimumDonationProposal">
                 Update Minimum Donation Proposal
               </option>
@@ -253,9 +263,7 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
                   }`}
                 >
                   <Markdown
-                    content={
-                      description.trim() || "_Nothing to preview yet._"
-                    }
+                    content={description.trim() || "_Nothing to preview yet._"}
                     wrapperClassName="min-h-[220px]"
                     className="min-h-[220px]"
                   />
@@ -369,8 +377,8 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
           <div className="rounded-xl border border-line bg-neutral px-4 py-4">
             <p className="text-sm leading-6 text-secondary">
               The proposal will be created onchain immediately. Make sure the
-              connected wallet has enough VIB voting power and is connected to the
-              active network before submitting.
+              connected wallet has enough VIB voting power and is connected to
+              the active network before submitting.
             </p>
           </div>
           {validationMessage ? (

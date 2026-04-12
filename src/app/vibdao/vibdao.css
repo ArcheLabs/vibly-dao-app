@@ -11,10 +11,15 @@
   --radius: 24px;
   --radius-sm: 16px;
   --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --serif:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   min-height: 100%;
   background:
-    radial-gradient(circle at top left, rgba(15, 118, 110, 0.16), transparent 30%),
+    radial-gradient(
+      circle at top left,
+      rgba(15, 118, 110, 0.16),
+      transparent 30%
+    ),
     radial-gradient(circle at right, rgba(198, 127, 59, 0.14), transparent 28%),
     linear-gradient(180deg, #f7f1e6 0%, #efe4d0 100%);
   color: var(--text);
@@ -130,7 +135,10 @@
 .vibdao-root .navLink,
 .vibdao-root .button,
 .vibdao-root .button.secondary {
-  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease;
 }
 
 .vibdao-root .navLink {

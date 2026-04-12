@@ -122,7 +122,9 @@ export default async function FellowshipPage() {
                     key={fellow.id}
                     className="border-b border-line/60 transition-colors hover:bg-wash"
                   >
-                    <td className="py-3 pr-4">{shortenAddress(fellow.member)}</td>
+                    <td className="py-3 pr-4">
+                      {shortenAddress(fellow.member)}
+                    </td>
                     <td className="py-3 pr-4">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${

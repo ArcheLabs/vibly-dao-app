@@ -110,23 +110,29 @@ export function DonateForm({ contracts, minimumDonation }: DonateFormProps) {
       ? "0"
       : formatTokenAmount(parsedAmount.toString());
   const amountHint =
-    parsedAmount !== null && parsedAmount > 0n && parsedAmount >= BigInt(minimumDonation)
+    parsedAmount !== null &&
+    parsedAmount > 0n &&
+    parsedAmount >= BigInt(minimumDonation)
       ? null
       : `Minimum donation is ${minimumDonationLabel} ${donationSymbol}.`;
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-xl font-semibold text-primary">Donate {donationSymbol}</h3>
+        <h3 className="text-xl font-semibold text-primary">
+          Donate {donationSymbol}
+        </h3>
       </div>
       <div className="flex flex-col gap-4">
         <p className="text-sm leading-6 text-secondary">
-          Every {donationSymbol} donated to the treasury mints the same amount of
-          non-transferable, non-delegable VIB voting power. Your VIB is bound to
-          your address and cannot be transferred or delegated to others.
+          Every {donationSymbol} donated to the treasury mints the same amount
+          of non-transferable, non-delegable VIB voting power. Your VIB is bound
+          to your address and cannot be transferred or delegated to others.
         </p>
         <label className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-secondary">{donationSymbol} amount</span>
+          <span className="text-sm font-medium text-secondary">
+            {donationSymbol} amount
+          </span>
           <input
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
@@ -159,7 +165,9 @@ export function DonateForm({ contracts, minimumDonation }: DonateFormProps) {
               className="h-12 text-sm"
               fullWidth
               isLoading={isPending}
-              disabled={isPending || (isConnected && !isWrongChain && isAmountInvalid)}
+              disabled={
+                isPending || (isConnected && !isWrongChain && isAmountInvalid)
+              }
               onClick={() => {
                 if (!isConnected) {
                   toast("Connect your wallet to continue.");

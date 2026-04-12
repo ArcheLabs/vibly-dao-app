@@ -1,18 +1,18 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import type { Abi } from 'viem';
+import fs from "node:fs";
+import path from "node:path";
+import type { Abi } from "viem";
 import {
   env,
   getDefaultVibdaoNetwork,
   getDeploymentName,
   getNetworkProfile,
-} from './env';
-import { type VibdaoNetwork, resolveActiveVibdaoNetwork } from './networks';
+} from "./env";
+import { type VibdaoNetwork, resolveActiveVibdaoNetwork } from "./networks";
 
 type DeploymentFile = {
   chainId: number;
   rpcUrl: string;
-  donationAssetType?: 'erc20' | 'native';
+  donationAssetType?: "erc20" | "native";
   donationAssetAddress?: `0x${string}` | null;
   donationAssetSymbol?: string;
   MockDOT?: `0x${string}` | null;
@@ -38,7 +38,7 @@ export type ClientContracts = {
   chainId: number;
   rpcUrl: string;
   donationAsset: {
-    type: 'erc20' | 'native';
+    type: "erc20" | "native";
     address: `0x${string}` | null;
     symbol: string;
   };
@@ -66,7 +66,7 @@ const cachedContracts = new Map<string, ClientContracts>();
 const cachedDeployments = new Map<string, DeploymentFile>();
 
 function readJsonFile<T>(filePath: string): T {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+  return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
 }
 
 function getContractsRoot(): string {
@@ -74,14 +74,14 @@ function getContractsRoot(): string {
 
   const candidates = [
     path.resolve(process.cwd(), configuredDir),
-    path.resolve(process.cwd(), '..', configuredDir),
-    path.resolve(process.cwd(), '..', '..', configuredDir),
-    path.resolve(process.cwd(), '..', '..', '..', configuredDir),
+    path.resolve(process.cwd(), "..", configuredDir),
+    path.resolve(process.cwd(), "..", "..", configuredDir),
+    path.resolve(process.cwd(), "..", "..", "..", configuredDir),
   ];
 
   for (const candidate of candidates) {
-    const hasDeployments = fs.existsSync(path.join(candidate, 'deployments'));
-    const hasAbi = fs.existsSync(path.join(candidate, 'abi'));
+    const hasDeployments = fs.existsSync(path.join(candidate, "deployments"));
+    const hasAbi = fs.existsSync(path.join(candidate, "abi"));
 
     if (hasDeployments && hasAbi) {
       return candidate;
@@ -97,8 +97,8 @@ export function getClientContracts(): ClientContracts {
       process.env.NEXT_PUBLIC_VIBDAO_NETWORK ?? process.env.VIBDAO_NETWORK,
     fallbackDeployment: process.env.VIBDAO_CONTRACTS_DEPLOYMENT,
     fallbackLocalMode:
-      process.env.NEXT_PUBLIC_VIBDAO_LOCAL_MODE === 'true' ||
-      process.env.VIBDAO_LOCAL_MODE === 'true',
+      process.env.NEXT_PUBLIC_VIBDAO_LOCAL_MODE === "true" ||
+      process.env.VIBDAO_LOCAL_MODE === "true",
   });
   const cacheKey = activeNetwork;
   const cached = cachedContracts.get(cacheKey);
@@ -113,15 +113,18 @@ export function getClientContracts(): ClientContracts {
   );
   const profile = getNetworkProfile(networkToUse);
   const deployment = readJsonFile<DeploymentFile>(
-    path.join(root, 'deployments', `${getDeploymentName(networkToUse)}.json`)
+    path.join(root, "deployments", `${getDeploymentName(networkToUse)}.json`)
   );
-  const loadAbi = (name: string) => readJsonFile<ArtifactFile>(path.join(root, 'abi', `${name}.json`)).abi;
+  const loadAbi = (name: string) =>
+    readJsonFile<ArtifactFile>(path.join(root, "abi", `${name}.json`)).abi;
 
   const resolvedContracts = {
     chainId: deployment.chainId ?? profile.chainId,
     rpcUrl: profile.rpcUrl || deployment.rpcUrl,
     donationAsset: {
-      type: deployment.donationAssetType ?? (deployment.MockDOT ? 'erc20' : 'native'),
+      type:
+        deployment.donationAssetType ??
+        (deployment.MockDOT ? "erc20" : "native"),
       address: deployment.donationAssetAddress ?? deployment.MockDOT ?? null,
       symbol: deployment.donationAssetSymbol ?? profile.nativeTokenSymbol,
     },
@@ -135,13 +138,13 @@ export function getClientContracts(): ClientContracts {
       donationController: deployment.DonationController,
     },
     abi: {
-      dot: loadAbi('MockDOT'),
-      treasury: loadAbi('TreasuryVault'),
-      payroll: loadAbi('FellowshipPayroll'),
-      timelock: loadAbi('VibTimelock'),
-      vibToken: loadAbi('VIBVotes'),
-      governor: loadAbi('VibGovernor'),
-      donationController: loadAbi('DonationController'),
+      dot: loadAbi("MockDOT"),
+      treasury: loadAbi("TreasuryVault"),
+      payroll: loadAbi("FellowshipPayroll"),
+      timelock: loadAbi("VibTimelock"),
+      vibToken: loadAbi("VIBVotes"),
+      governor: loadAbi("VibGovernor"),
+      donationController: loadAbi("DonationController"),
     },
   };
 
@@ -155,8 +158,8 @@ export function getActiveDeploymentFile(): DeploymentFile {
       process.env.NEXT_PUBLIC_VIBDAO_NETWORK ?? process.env.VIBDAO_NETWORK,
     fallbackDeployment: process.env.VIBDAO_CONTRACTS_DEPLOYMENT,
     fallbackLocalMode:
-      process.env.NEXT_PUBLIC_VIBDAO_LOCAL_MODE === 'true' ||
-      process.env.VIBDAO_LOCAL_MODE === 'true',
+      process.env.NEXT_PUBLIC_VIBDAO_LOCAL_MODE === "true" ||
+      process.env.VIBDAO_LOCAL_MODE === "true",
   });
   const cached = cachedDeployments.get(activeNetwork);
   if (cached) return cached;
@@ -169,7 +172,7 @@ export function getActiveDeploymentFile(): DeploymentFile {
     fallbackNetwork
   );
   const deployment = readJsonFile<DeploymentFile>(
-    path.join(root, 'deployments', `${getDeploymentName(networkToUse)}.json`)
+    path.join(root, "deployments", `${getDeploymentName(networkToUse)}.json`)
   );
 
   cachedDeployments.set(activeNetwork, deployment);
@@ -184,21 +187,21 @@ function resolveReadableDeploymentNetwork(
   const attempts: VibdaoNetwork[] = [
     activeNetwork,
     fallbackNetwork,
-    'paseo',
-    'local',
-    'mainnet',
+    "paseo",
+    "local",
+    "mainnet",
   ].filter((network, index, array) => array.indexOf(network) === index);
 
   for (const network of attempts) {
     const deploymentPath = path.join(
       root,
-      'deployments',
+      "deployments",
       `${getDeploymentName(network)}.json`
     );
     if (fs.existsSync(deploymentPath)) return network;
   }
 
   throw new Error(
-    `No VibDAO deployment file found in ${path.join(root, 'deployments')}`
+    `No VibDAO deployment file found in ${path.join(root, "deployments")}`
   );
 }

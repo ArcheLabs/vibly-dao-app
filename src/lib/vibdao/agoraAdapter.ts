@@ -109,8 +109,12 @@ function getProposalDescription(proposal: ProposalRecord): string {
 function buildFunctionArgsName(proposal: ProposalRecord) {
   return proposal.actions.map((action) => ({
     functionName: action.actionType,
-    functionArgs: [action.recipient, action.member, action.amount, action.monthlySalary]
-      .filter((value): value is string => Boolean(value)),
+    functionArgs: [
+      action.recipient,
+      action.member,
+      action.amount,
+      action.monthlySalary,
+    ].filter((value): value is string => Boolean(value)),
   }));
 }
 
@@ -119,7 +123,11 @@ function estimateEndTime(proposal: ProposalRecord): Date | null {
   const createdBlock = Number(proposal.createdBlock);
   const deadlineBlock = Number(proposal.deadlineBlock);
 
-  if (!createdAt || !Number.isFinite(createdBlock) || !Number.isFinite(deadlineBlock)) {
+  if (
+    !createdAt ||
+    !Number.isFinite(createdBlock) ||
+    !Number.isFinite(deadlineBlock)
+  ) {
     return createdAt;
   }
 
@@ -312,12 +320,18 @@ async function buildDelegates(): Promise<Delegate[]> {
       const directVotingPower = donations.reduce((sum, donation) => {
         const isBeneficiary = donation.beneficiary.toLowerCase() === address;
         const isDonor = donation.donor.toLowerCase() === address;
-        return sum + BigInt(isBeneficiary || isDonor ? donation.votingPower : "0");
+        return (
+          sum + BigInt(isBeneficiary || isDonor ? donation.votingPower : "0")
+        );
       }, 0n);
 
       const votedFor = relatedVotes.filter((vote) => vote.support === 1).length;
-      const votedAgainst = relatedVotes.filter((vote) => vote.support === 0).length;
-      const votedAbstain = relatedVotes.filter((vote) => vote.support !== 1 && vote.support !== 0).length;
+      const votedAgainst = relatedVotes.filter(
+        (vote) => vote.support === 0
+      ).length;
+      const votedAbstain = relatedVotes.filter(
+        (vote) => vote.support !== 1 && vote.support !== 0
+      ).length;
       const participation =
         totalProposals > 0 ? (relatedVotes.length / totalProposals) * 100 : 0;
 
@@ -330,7 +344,9 @@ async function buildDelegates(): Promise<Delegate[]> {
           advanced: "0",
         },
         votingPowerRelativeToVotableSupply:
-          totalSupply > 0n ? Number((directVotingPower * 10_000n) / totalSupply) / 10_000 : 0,
+          totalSupply > 0n
+            ? Number((directVotingPower * 10_000n) / totalSupply) / 10_000
+            : 0,
         votingPowerRelativeToQuorum: 0,
         proposalsCreated: BigInt(relatedProposals.length),
         proposalsVotedOn: BigInt(relatedVotes.length),
@@ -343,7 +359,9 @@ async function buildDelegates(): Promise<Delegate[]> {
         numOfDelegators: BigInt(
           new Set(
             donations
-              .filter((donation) => donation.beneficiary.toLowerCase() === address)
+              .filter(
+                (donation) => donation.beneficiary.toLowerCase() === address
+              )
               .map((donation) => donation.donor.toLowerCase())
           ).size
         ),
@@ -354,7 +372,11 @@ async function buildDelegates(): Promise<Delegate[]> {
           activeFellow
         ),
         relativeVotingPowerToVotableSupply:
-          totalSupply > 0n ? ((Number(directVotingPower) / Number(totalSupply)) * 100).toFixed(2) : "0.00",
+          totalSupply > 0n
+            ? ((Number(directVotingPower) / Number(totalSupply)) * 100).toFixed(
+                2
+              )
+            : "0.00",
         vpChange7d: 0n,
         participation,
         claimsCount: claims.length,
@@ -362,8 +384,8 @@ async function buildDelegates(): Promise<Delegate[]> {
     })
   );
 
-  return delegates.sort(
-    (a, b) => Number(BigInt(b.votingPower.total) - BigInt(a.votingPower.total))
+  return delegates.sort((a, b) =>
+    Number(BigInt(b.votingPower.total) - BigInt(a.votingPower.total))
   );
 }
 
@@ -415,7 +437,9 @@ export async function getLocalAgoraProposals(args: {
   const proposals = await getProposals(200);
   const filtered =
     args.filter === "relevant"
-      ? proposals.filter((proposal) => proposal.state.toLowerCase() !== "cancelled")
+      ? proposals.filter(
+          (proposal) => proposal.state.toLowerCase() !== "cancelled"
+        )
       : proposals;
 
   return paginateArray(filtered.map(adaptProposal), args.pagination);

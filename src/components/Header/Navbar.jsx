@@ -165,69 +165,79 @@ export default function Navbar({ isVibdaoLocalMode = false }) {
         </HeaderLink>
       )}
 
-      {!isVibdaoLocalMode && ui.toggle("forums") && ui.toggle("forums").enabled && (
-        <HeaderLink
-          ref={(el) => {
-            linkRefs.current.forums = el;
-          }}
-          href="/forums"
-          isActive={activeNavItem === "forums"}
-          onClick={() => handleNavClick("forums")}
-        >
-          Discussions
-        </HeaderLink>
-      )}
-      {!isVibdaoLocalMode && ui.toggle("delegates") && ui.toggle("delegates").enabled && (
-        <HeaderLink
-          ref={(el) => {
-            linkRefs.current.delegates = el;
-          }}
-          href="/delegates"
-          isActive={activeNavItem === "delegates"}
-          onClick={() => handleNavClick("delegates")}
-        >
-          Delegates
-        </HeaderLink>
-      )}
+      {!isVibdaoLocalMode &&
+        ui.toggle("forums") &&
+        ui.toggle("forums").enabled && (
+          <HeaderLink
+            ref={(el) => {
+              linkRefs.current.forums = el;
+            }}
+            href="/forums"
+            isActive={activeNavItem === "forums"}
+            onClick={() => handleNavClick("forums")}
+          >
+            Discussions
+          </HeaderLink>
+        )}
+      {!isVibdaoLocalMode &&
+        ui.toggle("delegates") &&
+        ui.toggle("delegates").enabled && (
+          <HeaderLink
+            ref={(el) => {
+              linkRefs.current.delegates = el;
+            }}
+            href="/delegates"
+            isActive={activeNavItem === "delegates"}
+            onClick={() => handleNavClick("delegates")}
+          >
+            Delegates
+          </HeaderLink>
+        )}
 
-      {!isVibdaoLocalMode && ui.toggle("staking") && ui.toggle("staking").enabled && (
-        <HeaderLink
-          ref={(el) => {
-            linkRefs.current.staking = el;
-          }}
-          href={isConnected && address ? `/staking/${address}` : "/staking"}
-          isActive={activeNavItem === "staking"}
-          onClick={() => handleNavClick("staking")}
-        >
-          Staking
-        </HeaderLink>
-      )}
+      {!isVibdaoLocalMode &&
+        ui.toggle("staking") &&
+        ui.toggle("staking").enabled && (
+          <HeaderLink
+            ref={(el) => {
+              linkRefs.current.staking = el;
+            }}
+            href={isConnected && address ? `/staking/${address}` : "/staking"}
+            isActive={activeNavItem === "staking"}
+            onClick={() => handleNavClick("staking")}
+          >
+            Staking
+          </HeaderLink>
+        )}
 
-      {!isVibdaoLocalMode && ui.toggle("retropgf") && ui.toggle("retropgf").enabled && (
-        <HeaderLink
-          ref={(el) => {
-            linkRefs.current.retropgf = el;
-          }}
-          href="/retropgf/3/summary"
-          isActive={activeNavItem === "retropgf"}
-          onClick={() => handleNavClick("retropgf")}
-        >
-          RetroPGF
-        </HeaderLink>
-      )}
+      {!isVibdaoLocalMode &&
+        ui.toggle("retropgf") &&
+        ui.toggle("retropgf").enabled && (
+          <HeaderLink
+            ref={(el) => {
+              linkRefs.current.retropgf = el;
+            }}
+            href="/retropgf/3/summary"
+            isActive={activeNavItem === "retropgf"}
+            onClick={() => handleNavClick("retropgf")}
+          >
+            RetroPGF
+          </HeaderLink>
+        )}
 
-      {!isVibdaoLocalMode && ui.toggle("grants") && ui.toggle("grants").enabled && (
-        <HeaderLink
-          ref={(el) => {
-            linkRefs.current.grants = el;
-          }}
-          href="/grants"
-          isActive={activeNavItem === "grants"}
-          onClick={() => handleNavClick("grants")}
-        >
-          Grants
-        </HeaderLink>
-      )}
+      {!isVibdaoLocalMode &&
+        ui.toggle("grants") &&
+        ui.toggle("grants").enabled && (
+          <HeaderLink
+            ref={(el) => {
+              linkRefs.current.grants = el;
+            }}
+            href="/grants"
+            isActive={activeNavItem === "grants"}
+            onClick={() => handleNavClick("grants")}
+          >
+            Grants
+          </HeaderLink>
+        )}
 
       {!isVibdaoLocalMode && ui.toggle("info") && ui.toggle("info").enabled && (
         <HeaderLink

@@ -10,14 +10,14 @@ import {
   type SyncState,
   type TreasuryTransferRecord,
   type VoteRecord,
-} from './types';
-import { getActiveDeploymentFile } from './contracts';
-import { ensureAppSchema, query } from './db';
-import { parseEther } from 'viem';
+} from "./types";
+import { getActiveDeploymentFile } from "./contracts";
+import { ensureAppSchema, query } from "./db";
+import { parseEther } from "viem";
 
 function serializeRecord<T extends Record<string, unknown>>(record: T): T {
   const entries = Object.entries(record).map(([key, value]) => {
-    if (typeof value === 'bigint') return [key, value.toString()];
+    if (typeof value === "bigint") return [key, value.toString()];
     if (value instanceof Date) return [key, value.toISOString()];
     return [key, value];
   });
@@ -25,7 +25,9 @@ function serializeRecord<T extends Record<string, unknown>>(record: T): T {
   return Object.fromEntries(entries) as T;
 }
 
-function groupActionsByProposal(actions: ProposalActionRecord[]): Map<string, ProposalActionRecord[]> {
+function groupActionsByProposal(
+  actions: ProposalActionRecord[]
+): Map<string, ProposalActionRecord[]> {
   const map = new Map<string, ProposalActionRecord[]>();
   for (const action of actions) {
     map.set(action.proposalId, [...(map.get(action.proposalId) ?? []), action]);
@@ -41,7 +43,9 @@ function groupVotesByProposal(votes: VoteRecord[]): Map<string, VoteRecord[]> {
   return map;
 }
 
-function groupMetadataByProposal(metadata: ProposalMetadataRecord[]): Map<string, ProposalMetadataRecord> {
+function groupMetadataByProposal(
+  metadata: ProposalMetadataRecord[]
+): Map<string, ProposalMetadataRecord> {
   return new Map(metadata.map((item) => [item.proposalId, item]));
 }
 
@@ -57,10 +61,10 @@ function getDeploymentInitialFellows(): FellowRecord[] {
       member: normalizedMember,
       active: true,
       monthlySalary,
-      ratePerBlockWad: '0',
+      ratePerBlockWad: "0",
       lastAccruedBlock: null,
-      unclaimedAmount: '0',
-      claimableAmount: '0',
+      unclaimedAmount: "0",
+      claimableAmount: "0",
       addedAtBlock: null,
       removedAtBlock: null,
       updatedAtBlock: null,
@@ -134,9 +138,9 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
     activeFellowCount,
     salaryClaimCount: Number(counts.salaryClaimCount),
     treasuryTransferCount: Number(counts.treasuryTransferCount),
-    totalDonated: counts.totalDonated ?? '0',
-    totalGranted: counts.totalGranted ?? '0',
-    totalClaimedSalary: counts.totalClaimedSalary ?? '0',
+    totalDonated: counts.totalDonated ?? "0",
+    totalGranted: counts.totalGranted ?? "0",
+    totalClaimedSalary: counts.totalClaimedSalary ?? "0",
     syncState: await getSyncState(),
   };
 }
@@ -159,7 +163,7 @@ export async function getDonations(limit = 20): Promise<DonationRecord[]> {
       order by block_number desc, created_at desc
       limit $1
     `,
-    [limit],
+    [limit]
   );
 
   return rows.map(serializeRecord);
@@ -183,23 +187,26 @@ export async function getDonationSettings(): Promise<DonationSettingsRecord> {
     return rows[0]
       ? serializeRecord(rows[0])
       : {
-          id: 'donation-controller',
-          minimumDonation: '1000000000000000000',
-          updatedAtBlock: '0',
-          updatedAtTimestamp: '0',
-          txHash: '',
+          id: "donation-controller",
+          minimumDonation: "1000000000000000000",
+          updatedAtBlock: "0",
+          updatedAtTimestamp: "0",
+          txHash: "",
           updatedAt: new Date(0).toISOString(),
         };
   } catch (error) {
-    const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
-    if (code !== '42P01') throw error;
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? String(error.code)
+        : "";
+    if (code !== "42P01") throw error;
 
     return {
-      id: 'donation-controller',
-      minimumDonation: '1000000000000000000',
-      updatedAtBlock: '0',
-      updatedAtTimestamp: '0',
-      txHash: '',
+      id: "donation-controller",
+      minimumDonation: "1000000000000000000",
+      updatedAtBlock: "0",
+      updatedAtTimestamp: "0",
+      txHash: "",
       updatedAt: new Date(0).toISOString(),
     };
   }
@@ -228,7 +235,9 @@ export async function getFellows(): Promise<FellowRecord[]> {
   return mergeInitialFellows(rows.map(serializeRecord));
 }
 
-export async function getSalaryClaims(limit = 20): Promise<SalaryClaimRecord[]> {
+export async function getSalaryClaims(
+  limit = 20
+): Promise<SalaryClaimRecord[]> {
   const rows = await query<SalaryClaimRecord>(
     `
       select
@@ -243,13 +252,15 @@ export async function getSalaryClaims(limit = 20): Promise<SalaryClaimRecord[]> 
       order by block_number desc, created_at desc
       limit $1
     `,
-    [limit],
+    [limit]
   );
 
   return rows.map(serializeRecord);
 }
 
-export async function getTreasuryTransfers(limit = 20): Promise<TreasuryTransferRecord[]> {
+export async function getTreasuryTransfers(
+  limit = 20
+): Promise<TreasuryTransferRecord[]> {
   const rows = await query<TreasuryTransferRecord>(
     `
       select
@@ -266,13 +277,15 @@ export async function getTreasuryTransfers(limit = 20): Promise<TreasuryTransfer
       order by block_number desc, created_at desc
       limit $1
     `,
-    [limit],
+    [limit]
   );
 
   return rows.map(serializeRecord);
 }
 
-export async function getProposalMetadata(proposalId: string): Promise<ProposalMetadataRecord | null> {
+export async function getProposalMetadata(
+  proposalId: string
+): Promise<ProposalMetadataRecord | null> {
   await ensureAppSchema();
   const rows = await query<ProposalMetadataRecord>(
     `
@@ -287,7 +300,7 @@ export async function getProposalMetadata(proposalId: string): Promise<ProposalM
       where proposal_id = $1
       limit 1
     `,
-    [proposalId],
+    [proposalId]
   );
 
   return rows[0] ? serializeRecord(rows[0]) : null;
@@ -319,7 +332,7 @@ export async function upsertProposalMetadata(input: {
         created_at as "createdAt",
         updated_at as "updatedAt"
     `,
-    [input.proposalId, input.title, input.summary ?? null, input.body ?? null],
+    [input.proposalId, input.title, input.summary ?? null, input.body ?? null]
   );
 
   return serializeRecord(rows[0]);
@@ -328,7 +341,9 @@ export async function upsertProposalMetadata(input: {
 export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
   await ensureAppSchema();
 
-  const proposals = await query<Omit<ProposalRecord, 'actions' | 'votes' | 'metadata'>>(
+  const proposals = await query<
+    Omit<ProposalRecord, "actions" | "votes" | "metadata">
+  >(
     `
       select
         id,
@@ -358,7 +373,7 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
       order by created_block desc, created_at desc
       limit $1
     `,
-    [limit],
+    [limit]
   );
 
   const proposalIds = proposals.map((proposal) => proposal.proposalId);
@@ -383,7 +398,7 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
         where proposal_id = any($1)
         order by created_at asc
       `,
-      [proposalIds],
+      [proposalIds]
     ),
     query<VoteRecord>(
       `
@@ -402,7 +417,7 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
         where proposal_id = any($1)
         order by block_number desc, created_at desc
       `,
-      [proposalIds],
+      [proposalIds]
     ),
     query<ProposalMetadataRecord>(
       `
@@ -416,7 +431,7 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
         from app.proposal_metadata
         where proposal_id = any($1)
       `,
-      [proposalIds],
+      [proposalIds]
     ),
   ]);
 
@@ -435,12 +450,18 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
   });
 }
 
-export async function getProposalById(proposalId: string): Promise<ProposalRecord | null> {
+export async function getProposalById(
+  proposalId: string
+): Promise<ProposalRecord | null> {
   const proposals = await getProposals(100);
-  return proposals.find((proposal) => proposal.proposalId === proposalId) ?? null;
+  return (
+    proposals.find((proposal) => proposal.proposalId === proposalId) ?? null
+  );
 }
 
-export async function getAddressClaims(address: string): Promise<SalaryClaimRecord[]> {
+export async function getAddressClaims(
+  address: string
+): Promise<SalaryClaimRecord[]> {
   const rows = await query<SalaryClaimRecord>(
     `
       select
@@ -455,13 +476,15 @@ export async function getAddressClaims(address: string): Promise<SalaryClaimReco
       where lower(member) = lower($1)
       order by block_number desc
     `,
-    [address],
+    [address]
   );
 
   return rows.map(serializeRecord);
 }
 
-export async function getAddressDonations(address: string): Promise<DonationRecord[]> {
+export async function getAddressDonations(
+  address: string
+): Promise<DonationRecord[]> {
   const rows = await query<DonationRecord>(
     `
       select
@@ -479,7 +502,7 @@ export async function getAddressDonations(address: string): Promise<DonationReco
       where lower(donor) = lower($1) or lower(beneficiary) = lower($1)
       order by block_number desc
     `,
-    [address],
+    [address]
   );
 
   return rows.map(serializeRecord);

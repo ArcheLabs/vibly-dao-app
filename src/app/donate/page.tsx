@@ -17,12 +17,14 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function DonatePage() {
-  const [contracts, donations, donationSettings, syncState] = await Promise.all([
-    Promise.resolve(getClientContracts()),
-    getDonations(20),
-    getDonationSettings(),
-    getSyncState(),
-  ]);
+  const [contracts, donations, donationSettings, syncState] = await Promise.all(
+    [
+      Promise.resolve(getClientContracts()),
+      getDonations(20),
+      getDonationSettings(),
+      getSyncState(),
+    ]
+  );
   const donationSymbol = contracts.donationAsset.symbol;
   const isNativeDonation = contracts.donationAsset.type === "native";
 
@@ -31,8 +33,8 @@ export default async function DonatePage() {
       <div className="flex flex-col gap-2">
         <PageHeader headerText="Donate" />
         <p className="text-secondary max-w-3xl">
-          Donations move {donationSymbol} into the treasury and mint the same amount of
-          non-transferable VIB voting power to the beneficiary.
+          Donations move {donationSymbol} into the treasury and mint the same
+          amount of non-transferable VIB voting power to the beneficiary.
         </p>
       </div>
 
@@ -67,13 +69,23 @@ export default async function DonatePage() {
                 <li>
                   Minimum donation is{" "}
                   <span className="font-semibold text-primary">
-                    {formatTokenAmount(donationSettings.minimumDonation)} {donationSymbol}
+                    {formatTokenAmount(donationSettings.minimumDonation)}{" "}
+                    {donationSymbol}
                   </span>
                   .
                 </li>
-                <li>Each successful donation mints the same amount of VIB voting power.</li>
-                <li>VIB is tied to the beneficiary address and cannot be transferred or delegated.</li>
-                <li>Treasury balances and voting power update after the indexer syncs the new block.</li>
+                <li>
+                  Each successful donation mints the same amount of VIB voting
+                  power.
+                </li>
+                <li>
+                  VIB is tied to the beneficiary address and cannot be
+                  transferred or delegated.
+                </li>
+                <li>
+                  Treasury balances and voting power update after the indexer
+                  syncs the new block.
+                </li>
               </ul>
             </div>
           </div>

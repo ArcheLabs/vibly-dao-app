@@ -10,7 +10,8 @@ export async function generateMetadata() {
   if (process.env.VIBDAO_LOCAL_MODE === "true") {
     return {
       title: "Governance",
-      description: "Local governance workspace powered by Agora routes and VibDAO data.",
+      description:
+        "Local governance workspace powered by Agora routes and VibDAO data.",
     };
   }
 

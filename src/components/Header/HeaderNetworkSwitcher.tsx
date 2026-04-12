@@ -56,8 +56,7 @@ export function HeaderNetworkSwitcher({
     localMode: publicEnv.NEXT_PUBLIC_VIBDAO_LOCAL_MODE,
   });
   const fallbackNetwork =
-    (configuredNetwork &&
-    (statusMap.get(configuredNetwork)?.ready ?? false)
+    (configuredNetwork && (statusMap.get(configuredNetwork)?.ready ?? false)
       ? configuredNetwork
       : null) ??
     firstReadyNetwork ??

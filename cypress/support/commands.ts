@@ -1,37 +1,27 @@
 /// <reference types="cypress" />
-// ***********************************************
-// This example commands.ts shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
-//
-// declare global {
-//   namespace Cypress {
-//     interface Chainable {
-//       login(email: string, password: string): Chainable<void>
-//       drag(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       dismiss(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       visit(originalFn: CommandOriginalFn, url: string, options: Partial<VisitOptions>): Chainable<Element>
-//     }
-//   }
-// }
+
+/**
+ * VibDAO E2E test helpers.
+ *
+ * All VibDAO pages live under the Shell layout and read server-side from
+ * Postgres (populated by the indexer).  Client-side wallet interactions go
+ * through window.ethereum.
+ */
+
+declare global {
+    // eslint-disable-next-line @typescript-eslint/no-namespace
+    namespace Cypress {
+        interface Chainable {
+            /** Visit a VibDAO page, waiting for the Shell sidebar to be present. */
+            visitVibDAO(path: string): Chainable<void>;
+        }
+    }
+}
+
+Cypress.Commands.add("visitVibDAO", (path: string) => {
+    cy.visit(path);
+    // Shell renders a sidebar <aside> with nav links – wait for it
+    cy.get("aside.sidebar, nav.nav, nav a", { timeout: 20000 }).should("exist");
+});
+
+export { };
