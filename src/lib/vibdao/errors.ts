@@ -15,7 +15,7 @@ export function friendlyContractError(error: unknown): FriendlyError {
 
   if (raw.includes("returned no data") || raw.includes('"0x"')) {
     return {
-      text: "Contract unavailable — the local chain may have been restarted. Redeploy contracts and restart the indexer.",
+      text: "Contract unavailable — the chain may have been restarted. Redeploy contracts and restart the indexer.",
       level: "warning",
     };
   }
@@ -26,18 +26,56 @@ export function friendlyContractError(error: unknown): FriendlyError {
     raw.includes("fetch failed")
   ) {
     return {
-      text: "Cannot reach the local RPC node. Make sure Anvil is running.",
+      text: "Cannot reach the RPC node. Make sure the network is available.",
       level: "warning",
     };
   }
 
   if (raw.includes("User rejected") || raw.includes("user rejected")) {
-    return { text: "Transaction rejected by user.", level: "info" };
+    return { text: "Transaction cancelled.", level: "info" };
   }
 
-  if (raw.includes("Unauthorized") || raw.includes("revert")) {
+  if (raw.includes("InvalidState")) {
     return {
-      text: "Contract call reverted. You may not have the required permissions.",
+      text: "The proposal is not in the right state for this action. Refresh the page and check the current status.",
+      level: "warning",
+    };
+  }
+
+  if (raw.includes("Unauthorized")) {
+    return {
+      text: "You don't have permission for this action. Check that you have enough VIB voting power or fellow status.",
+      level: "error",
+    };
+  }
+
+  if (raw.includes("InvalidSelector")) {
+    return {
+      text: "This action type is not allowed by the governor contract.",
+      level: "error",
+    };
+  }
+
+  if (raw.includes("InvalidProposal")) {
+    return {
+      text: "Invalid proposal parameters. Each proposal must target exactly one contract.",
+      level: "error",
+    };
+  }
+
+  if (
+    raw.includes("InsufficientBalance") ||
+    raw.includes("InsufficientFunds")
+  ) {
+    return {
+      text: "Insufficient balance in your wallet or the treasury.",
+      level: "error",
+    };
+  }
+
+  if (raw.includes("revert")) {
+    return {
+      text: "Contract call reverted. The action may not be available in the current state.",
       level: "error",
     };
   }

@@ -87,6 +87,15 @@ const nextConfig = withBundleAnalyzer({
     serverActions: {
       bodySizeLimit: "10mb",
     },
+    // Turbopack resolve aliases (mirrors webpack aliases above)
+    turbo: {
+      resolveAlias: {
+        "react-infinite-scroller": "./src/lib/shims/InfiniteScroll.tsx",
+        "swagger-ui-react": "./src/lib/shims/SwaggerUI.tsx",
+        "@react-native-async-storage/async-storage":
+          "./src/lib/shims/asyncStorage.ts",
+      },
+    },
   },
   output: "standalone", // Optional, good for Docker
 });

@@ -59,6 +59,7 @@ const commands = {
   dev: [
     "./node_modules/.bin/next",
     "dev",
+    "--turbo",
   ],
   build: ["./node_modules/.bin/next", "build"],
   start: ["node", ".next/standalone/server.js"],
