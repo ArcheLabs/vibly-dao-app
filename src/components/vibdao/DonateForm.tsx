@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccount } from "wagmi";
 import toast from "react-hot-toast";
@@ -31,6 +31,30 @@ export function DonateForm({ contracts, minimumDonation }: DonateFormProps) {
   const isWrongChain = isConnected && chainId !== contracts.chainId;
   const donationSymbol = contracts.donationAsset.symbol;
   const isNativeDonation = contracts.donationAsset.type === "native";
+  const [treasuryBalance, setTreasuryBalance] = useState<bigint | null>(null);
+
+  useEffect(() => {
+    const publicClient = getPublicClient(contracts.chainId, contracts.rpcUrl);
+    const dotAddress = contracts.addresses.dot;
+
+    if (isNativeDonation) {
+      void publicClient
+        .getBalance({ address: contracts.addresses.treasury })
+        .then((bal) => setTreasuryBalance(bal))
+        .catch(() => setTreasuryBalance(null));
+    } else if (dotAddress) {
+      void publicClient
+        .readContract({
+          address: dotAddress,
+          abi: contracts.abi.dot,
+          functionName: "balanceOf",
+          args: [contracts.addresses.treasury],
+        })
+        .then((bal) => setTreasuryBalance(bal as bigint))
+        .catch(() => setTreasuryBalance(null));
+    }
+  }, [contracts, isNativeDonation]);
+
   const parsedAmount = useMemo(() => {
     try {
       return parseEther(deferredAmount || "0");
@@ -97,6 +121,11 @@ export function DonateForm({ contracts, minimumDonation }: DonateFormProps) {
         toast(
           "Treasury totals and voting power update after the indexer catches up. You can create proposals once you meet the threshold."
         );
+        if (parsedAmount !== null && parsedAmount > 0n) {
+          setTreasuryBalance((prev) =>
+            prev !== null ? prev + parsedAmount : parsedAmount
+          );
+        }
         router.refresh();
         window.setTimeout(() => {
           router.refresh();
@@ -123,6 +152,14 @@ export function DonateForm({ contracts, minimumDonation }: DonateFormProps) {
           Donate {donationSymbol}
         </h3>
       </div>
+      {treasuryBalance !== null && (
+        <p className="text-sm text-secondary">
+          Treasury balance:{" "}
+          <span className="font-semibold text-primary">
+            {formatTokenAmount(treasuryBalance.toString())} {donationSymbol}
+          </span>
+        </p>
+      )}
       <div className="flex flex-col gap-4">
         <p className="text-sm leading-6 text-secondary">
           Every {donationSymbol} donated to the treasury mints the same amount
