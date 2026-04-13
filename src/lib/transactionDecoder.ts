@@ -969,17 +969,18 @@ async function decodeEnhanced(
     usedMethod: "unknown",
   };
 
-  if (!etherscanApiKey) {
-    const knownDecoded = await decodeWithKnownSelector(calldata);
-    if (knownDecoded) {
-      return {
-        ...formattedOutput,
-        function: knownDecoded.functionName,
-        parameters: knownDecoded.parameters,
-        usedMethod: "known_selector",
-      };
-    }
+  // Try known selectors first — works without external API (e.g. VibDAO on Polkadot)
+  const knownDecoded = await decodeWithKnownSelector(calldata);
+  if (knownDecoded) {
+    return {
+      ...formattedOutput,
+      function: knownDecoded.functionName,
+      parameters: knownDecoded.parameters,
+      usedMethod: "known_selector",
+    };
+  }
 
+  if (!etherscanApiKey) {
     return {
       ...formattedOutput,
       usedMethod: "no-api-key",
