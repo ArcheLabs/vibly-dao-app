@@ -7,44 +7,44 @@
   "donationAssetType": "native",
   "donationAssetAddress": "0x0000000000000000000000000000000000000000",
   "donationAssetSymbol": "PAS",
-  "deploymentBlock": "7551460",
+  "deploymentBlock": "7556222",
   "MockDOT": null,
-  "TreasuryVault": "0x95d9f3dd37b06B236F919192AE94C9A27A7EDdC1",
-  "FellowshipPayroll": "0x32270fC4C516F7AC3e76FCfe35E4aD6Fd0a9eDF4",
-  "VibTimelock": "0xCa9Faa5c916F34Bc23b1Cd825278A77Eb771062b",
-  "VIBVotes": "0xa2B632d17EAe691600EfaB1535D71f7af55e04da",
-  "VibGovernor": "0xfF4366581df52B2752425d7A74c1842B66168DAd",
-  "DonationController": "0x79caa545471BF530bCA03AC58C36C6e438d1C6e3",
+  "TreasuryVault": "0x87262657512C44647a04530BC13eAaa3f24d26e4",
+  "FellowshipPayroll": "0x786a7d38643aeFA7B299eb939612ef504F5c2c80",
+  "VibTimelock": "0x0661c2fA44717Ec57E2596212BA2e27Eee956Be1",
+  "VIBVotes": "0xD0ce787D7e34c20117079bB6398B758F4F074E1C",
+  "VibGovernor": "0xBd4b89Bd090a476B20D7814eeeC28263956b4673",
+  "DonationController": "0x62d0523bD121f1D86095bF6bd0168BcfE5AD6940",
   "deployments": {
     "TreasuryVault": {
-      "address": "0x95d9f3dd37b06B236F919192AE94C9A27A7EDdC1",
-      "txHash": "0xb908c72f9af85558a74e3a5f81e9e99797bfc68e7a4f3f316832972c649d54b4",
-      "blockNumber": "7551460"
+      "address": "0x87262657512C44647a04530BC13eAaa3f24d26e4",
+      "txHash": "0x179a83a656f76d130ed6031022509a33e4793db4c8e921a67a7a58ae410672c0",
+      "blockNumber": "7556222"
     },
     "FellowshipPayroll": {
-      "address": "0x32270fC4C516F7AC3e76FCfe35E4aD6Fd0a9eDF4",
-      "txHash": "0x8e2fb2691e839246b5998d2df4c8270dff115e9e315137ff6a34052bcd3cf7c2",
-      "blockNumber": "7551475"
+      "address": "0x786a7d38643aeFA7B299eb939612ef504F5c2c80",
+      "txHash": "0xc45ba6e5b00fa63ceecfb8507ad377ea7d0d58e5586338e8be33043923b067bd",
+      "blockNumber": "7556224"
     },
     "VibTimelock": {
-      "address": "0xCa9Faa5c916F34Bc23b1Cd825278A77Eb771062b",
-      "txHash": "0xd0c2ee34a1918b27afae0eae41c217e19da725fc6e80dbb0c4eae47ef862c77b",
-      "blockNumber": "7551477"
+      "address": "0x0661c2fA44717Ec57E2596212BA2e27Eee956Be1",
+      "txHash": "0x1e9dd45180764d220f4883948f18e3147a2884e814f07438eb32cfe678dffd33",
+      "blockNumber": "7556226"
     },
     "VIBVotes": {
-      "address": "0xa2B632d17EAe691600EfaB1535D71f7af55e04da",
-      "txHash": "0x761216476e348872cdf58181a0512b4009b22d6a4c11a453837728631526877b",
-      "blockNumber": "7551479"
+      "address": "0xD0ce787D7e34c20117079bB6398B758F4F074E1C",
+      "txHash": "0x510c6528e5c24351da0d89907848229b4bf8842fcaddf1770a2e8a4e281f5611",
+      "blockNumber": "7556228"
     },
     "VibGovernor": {
-      "address": "0xfF4366581df52B2752425d7A74c1842B66168DAd",
-      "txHash": "0x5269e9cfbb163b3f179aff6c09ac630a2977806648d15859fe333b53846e8cb2",
-      "blockNumber": "7551481"
+      "address": "0xBd4b89Bd090a476B20D7814eeeC28263956b4673",
+      "txHash": "0x166a88f3c8af8cde5185f94745379bbae428f0855bf0e7c3258427fa7cc26579",
+      "blockNumber": "7556232"
     },
     "DonationController": {
-      "address": "0x79caa545471BF530bCA03AC58C36C6e438d1C6e3",
-      "txHash": "0xa7eadbcb99e878d027701efdce2daba48dbdb6b3432cf35449be11fd720da61b",
-      "blockNumber": "7551480"
+      "address": "0x62d0523bD121f1D86095bF6bd0168BcfE5AD6940",
+      "txHash": "0xedc776b03ac05d5d6b7fbf8a4f86105f37bf6bc0f871a302fbcbf50bc43c8201",
+      "blockNumber": "7556230"
     }
   },
   "params": {

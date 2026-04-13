@@ -404,8 +404,8 @@ async function buildDelegates(): Promise<Delegate[]> {
         relativeVotingPowerToVotableSupply:
           totalSupply > 0n
             ? ((Number(directVotingPower) / Number(totalSupply)) * 100).toFixed(
-                2
-              )
+              2
+            )
             : "0.00",
         vpChange7d: 0n,
         participation,
@@ -468,8 +468,8 @@ export async function getLocalAgoraProposals(args: {
   const filtered =
     args.filter === "relevant"
       ? proposals.filter(
-          (proposal) => proposal.state.toLowerCase() !== "cancelled"
-        )
+        (proposal) => proposal.state.toLowerCase() !== "cancelled"
+      )
       : proposals;
 
   return paginateArray(filtered.map(adaptProposal), args.pagination);
