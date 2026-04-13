@@ -1,7 +1,7 @@
 "use client";
 
 import { encodeFunctionData, isAddress, parseEther } from "viem";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { UpdatedButton } from "@/components/Button";
@@ -9,7 +9,9 @@ import Markdown from "@/components/shared/Markdown/Markdown";
 import FormCard from "@/app/proposals/draft/components/form/FormCard";
 import type { ClientContracts } from "@/lib/vibdao/contracts";
 import { ZERO_ADDRESS } from "@/lib/constants";
+import { formatTokenAmount } from "@/lib/vibdao/format";
 import { useOnchainAction } from "./useOnchainAction";
+import { getPublicClient } from "./useWallet";
 
 type ProposalType =
   | "GrantProposal"
@@ -47,6 +49,7 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
   const [salary, setSalary] = useState("120");
   const [minimumDonation, setMinimumDonation] = useState("1");
   const [description, setDescription] = useState("");
+  const [treasuryBalance, setTreasuryBalance] = useState<bigint | null>(null);
   const treasurySymbol = contracts.donationAsset.symbol;
   const showRecipient = proposalType === "GrantProposal";
   const showMember =
@@ -60,6 +63,29 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
   const showSalary = proposalType === "SetRankSalaryProposal";
   const showGrantAmount = proposalType === "GrantProposal";
   const showMinimumDonation = proposalType === "UpdateMinimumDonationProposal";
+
+  useEffect(() => {
+    const publicClient = getPublicClient(contracts.chainId, contracts.rpcUrl);
+    const isNative = contracts.donationAsset.type === "native";
+    const dotAddress = contracts.addresses.dot;
+
+    if (isNative) {
+      void publicClient
+        .getBalance({ address: contracts.addresses.treasury })
+        .then((bal) => setTreasuryBalance(bal))
+        .catch(() => setTreasuryBalance(null));
+    } else if (dotAddress) {
+      void publicClient
+        .readContract({
+          address: dotAddress,
+          abi: contracts.abi.dot,
+          functionName: "balanceOf",
+          args: [contracts.addresses.treasury],
+        })
+        .then((bal) => setTreasuryBalance(bal as bigint))
+        .catch(() => setTreasuryBalance(null));
+    }
+  }, [contracts]);
 
   const validationMessage = useMemo(() => {
     if (!title.trim()) return "Title is required.";
@@ -83,8 +109,12 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
     }
     if (showGrantAmount) {
       try {
-        if (parseEther(amount) <= 0n) {
+        const parsed = parseEther(amount);
+        if (parsed <= 0n) {
           return `Grant amount must be greater than 0 ${treasurySymbol}.`;
+        }
+        if (treasuryBalance !== null && parsed > treasuryBalance) {
+          return `Grant amount exceeds treasury balance (${formatTokenAmount(treasuryBalance.toString())} ${treasurySymbol}).`;
         }
       } catch {
         return `Grant amount must be greater than 0 ${treasurySymbol}.`;
@@ -129,6 +159,7 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
     showRecipient,
     showSalary,
     title,
+    treasuryBalance,
     treasurySymbol,
   ]);
 
@@ -368,6 +399,13 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
                 step="0.01"
                 className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
               />
+              {treasuryBalance !== null && (
+                <span className="text-xs text-secondary">
+                  Treasury balance:{" "}
+                  {formatTokenAmount(treasuryBalance.toString())}{" "}
+                  {treasurySymbol}
+                </span>
+              )}
             </label>
           ) : null}
 
