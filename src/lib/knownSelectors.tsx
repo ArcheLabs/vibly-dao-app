@@ -887,13 +887,13 @@ export const KNOWN_SELECTORS: Record<string, SelectorAdapter> = {
     },
   },
 
-  // addFellow(address,uint256) — FellowshipPayroll
-  "0x3496298d": {
+  // addFellow(address,uint8) — FellowshipPayroll
+  "0x44644e38": {
     name: "addFellow",
     prettyName: "Add Fellow",
     prettyRender: (decodedData, target) => {
       const fellow = collectByType(decodedData.parameters, "address")[0];
-      const salary = collectByType(decodedData.parameters, "uint256")[0];
+      const rank = collectByType(decodedData.parameters, "uint8")[0];
       return (
         <div className="text-sm text-primary space-y-2">
           <div>
@@ -906,9 +906,7 @@ export const KNOWN_SELECTORS: Record<string, SelectorAdapter> = {
           </div>
           <div className="space-y-1 pl-4">
             <div>Fellow: {maybeFriendlyAddress(fellow)}</div>
-            <div>
-              Monthly Salary: {salary ? formatTokenAmount(salary) : "0"} DOT
-            </div>
+            <div>Rank: {rank ?? "1"}</div>
           </div>
         </div>
       );
@@ -937,25 +935,69 @@ export const KNOWN_SELECTORS: Record<string, SelectorAdapter> = {
     },
   },
 
-  // updateSalary(address,uint256) — FellowshipPayroll
-  "0x22003f10": {
-    name: "updateSalary",
-    prettyName: "Update Salary",
+  // promoteFellow(address) — FellowshipPayroll
+  "0xe326eba2": {
+    name: "promoteFellow",
+    prettyName: "Promote Fellow",
     prettyRender: (decodedData, target) => {
       const fellow = collectByType(decodedData.parameters, "address")[0];
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              promoteFellow
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameter:
+          </div>
+          <div className="pl-4">Fellow: {maybeFriendlyAddress(fellow)}</div>
+        </div>
+      );
+    },
+  },
+
+  // demoteFellow(address) — FellowshipPayroll
+  "0x789ec38d": {
+    name: "demoteFellow",
+    prettyName: "Demote Fellow",
+    prettyRender: (decodedData, target) => {
+      const fellow = collectByType(decodedData.parameters, "address")[0];
+      return (
+        <div className="text-sm text-primary space-y-2">
+          <div>
+            Call{" "}
+            <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
+              demoteFellow
+            </code>{" "}
+            on the {maybeFriendlyAddress(target)} contract with the following
+            parameter:
+          </div>
+          <div className="pl-4">Fellow: {maybeFriendlyAddress(fellow)}</div>
+        </div>
+      );
+    },
+  },
+
+  // setRankSalary(uint8,uint256) — FellowshipPayroll
+  "0x82d91746": {
+    name: "setRankSalary",
+    prettyName: "Set Rank Salary",
+    prettyRender: (decodedData, target) => {
+      const rank = collectByType(decodedData.parameters, "uint8")[0];
       const salary = collectByType(decodedData.parameters, "uint256")[0];
       return (
         <div className="text-sm text-primary space-y-2">
           <div>
             Call{" "}
             <code className="bg-neutral px-1.5 py-0.5 rounded font-mono text-sm">
-              updateSalary
+              setRankSalary
             </code>{" "}
             on the {maybeFriendlyAddress(target)} contract with the following
             parameters:
           </div>
           <div className="space-y-1 pl-4">
-            <div>Fellow: {maybeFriendlyAddress(fellow)}</div>
+            <div>Rank: {rank ?? "?"}</div>
             <div>
               Monthly Salary: {salary ? formatTokenAmount(salary) : "0"} DOT
             </div>

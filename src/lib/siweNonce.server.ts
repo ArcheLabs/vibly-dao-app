@@ -2,6 +2,7 @@ import "server-only";
 
 import redis from "@/lib/redis";
 import { SIWE_NONCE_TTL_SECONDS } from "@/lib/constants";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 const ACTIVE_SIWE_NONCE_PREFIX = "siwe:nonce:active";
 const CONSUMED_SIWE_NONCE_PREFIX = "siwe:nonce:consumed";
@@ -13,13 +14,13 @@ type StoredSiweNonce = {
 
 type ConsumedSiweNonceResult =
   | {
-      ok: true;
-      nonce: StoredSiweNonce;
-    }
+    ok: true;
+    nonce: StoredSiweNonce;
+  }
   | {
-      ok: false;
-      reason: "replayed" | "missing";
-    };
+    ok: false;
+    reason: "replayed" | "missing";
+  };
 
 const localNonceStore = new Map<
   string,
@@ -35,7 +36,7 @@ function getConsumedNonceKey(nonce: string) {
 }
 
 function shouldUseLocalNonceStore() {
-  return process.env.VIBDAO_LOCAL_MODE === "true";
+  return isVibdaoLocalRuntimeEnabled();
 }
 
 function purgeExpiredLocalNonces() {

@@ -19,6 +19,7 @@ const useFetchAllForVoting = ({
   const { address } = useAccount();
   const vibdaoWalletStats = useVibdaoWalletStatsContext();
   const finalBlockNumber = blockNumber ?? proposal.snapshotBlockNumber;
+  const isLocalRuntime = isVibdaoLocalRuntimeEnabled();
 
   const query = useQuery<{
     votingPower: VotingPowerData | null;
@@ -27,7 +28,8 @@ const useFetchAllForVoting = ({
     votes: Vote[] | null;
   }>({
     enabled: !!address && !!finalBlockNumber,
-    queryKey: ["useFetchAllForVoting", address, proposal, finalBlockNumber],
+    queryKey: ["useFetchAllForVoting", address, proposal.id, finalBlockNumber],
+    staleTime: 30_000,
     queryFn: async () => {
       const res = await fetch(
         `/api/common/votes?address=${address}&blockNumber=${finalBlockNumber}&proposalId=${proposal.id}`
@@ -50,18 +52,31 @@ const useFetchAllForVoting = ({
   });
 
   const data =
-    isVibdaoLocalRuntimeEnabled() && vibdaoWalletStats.address
+    isLocalRuntime && vibdaoWalletStats.address
       ? {
-          ...query.data,
-          votingPower: {
-            directVP: vibdaoWalletStats.balance.toString(),
-            advancedVP: "0",
-            totalVP: vibdaoWalletStats.votingPower.toString(),
-          },
-        }
+        ...query.data,
+        chains: query.data?.chains ?? [
+          [vibdaoWalletStats.address.toLowerCase()],
+        ],
+        votingPower: {
+          directVP: vibdaoWalletStats.balance.toString(),
+          advancedVP: "0",
+          totalVP: vibdaoWalletStats.votingPower.toString(),
+        },
+      }
       : query.data;
 
-  return { data, isSuccess: query.isSuccess, isPending: query.isPending };
+  const isPending = isLocalRuntime
+    ? (Boolean(address) && vibdaoWalletStats.isPending) || query.isPending
+    : query.isPending;
+
+  const isSuccess = isLocalRuntime
+    ? Boolean(
+      data?.votingPower || data?.votes || data?.delegate || data?.chains
+    )
+    : query.isSuccess;
+
+  return { data, isSuccess, isPending };
 };
 
 export default useFetchAllForVoting;

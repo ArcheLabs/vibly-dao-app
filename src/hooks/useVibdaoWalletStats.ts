@@ -62,5 +62,6 @@ export function useVibdaoWalletStats(address?: `0x${string}`) {
   return {
     data,
     isFetching,
+    isPending: !data && isFetching,
   };
 }

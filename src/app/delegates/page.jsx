@@ -6,11 +6,12 @@ import DelegateCardWrapper, {
 import Hero from "@/components/Hero/Hero";
 import { TENANT_NAMESPACES } from "@/lib/constants";
 import { getMetadataBaseUrl } from "@/app/lib/utils/metadata";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 
 export const dynamic = "force-dynamic"; //nuqs does not consider params changes for filters otherwise
 
 export async function generateMetadata({}, parent) {
-  if (process.env.VIBDAO_LOCAL_MODE === "true") {
+  if (isVibdaoLocalRuntimeEnabled()) {
     return {
       title: "Participants",
       description:

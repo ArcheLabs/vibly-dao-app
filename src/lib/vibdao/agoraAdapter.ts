@@ -55,9 +55,12 @@ function paginateArray<T>(
 
 function toDateFromSeconds(value: string | null | undefined): Date | null {
   if (!value) return null;
-  const seconds = Number(value);
-  if (!Number.isFinite(seconds)) return null;
-  return new Date(seconds * 1000);
+  const timestamp = Number(value);
+  if (!Number.isFinite(timestamp)) return null;
+
+  const milliseconds =
+    timestamp > 1_000_000_000_000 ? timestamp : timestamp * 1000;
+  return new Date(milliseconds);
 }
 
 function mapProposalStatus(state: string): ProposalStatus {
@@ -114,8 +117,34 @@ function buildFunctionArgsName(proposal: ProposalRecord) {
       action.member,
       action.amount,
       action.monthlySalary,
+      action.rank != null ? String(action.rank) : null,
     ].filter((value): value is string => Boolean(value)),
   }));
+}
+
+function buildProposalExecutionPayload(proposal: ProposalRecord) {
+  if (!proposal.actions.length) {
+    return {
+      targets: [proposal.target],
+      values: [proposal.value],
+      signatures: [""],
+      calldatas: [proposal.calldata],
+      functionArgsName: buildFunctionArgsName(proposal),
+    };
+  }
+
+  const targets = proposal.actions.map((action) => action.target);
+  const values = proposal.actions.map(() => "0");
+  const signatures = proposal.actions.map(() => "");
+  const calldatas = proposal.actions.map((action) => action.rawData);
+
+  return {
+    targets,
+    values,
+    signatures,
+    calldatas,
+    functionArgsName: buildFunctionArgsName(proposal),
+  };
 }
 
 function estimateEndTime(proposal: ProposalRecord): Date | null {
@@ -137,6 +166,7 @@ function estimateEndTime(proposal: ProposalRecord): Date | null {
 
 function adaptProposal(proposal: ProposalRecord): Proposal {
   const description = getProposalDescription(proposal);
+  const executionPayload = buildProposalExecutionPayload(proposal);
 
   return {
     id: proposal.proposalId,
@@ -159,11 +189,11 @@ function adaptProposal(proposal: ProposalRecord): Proposal {
     proposalData: {
       options: [
         {
-          targets: [proposal.target],
-          values: [proposal.value],
-          signatures: [proposal.proposalType],
-          calldatas: [proposal.calldata],
-          functionArgsName: buildFunctionArgsName(proposal),
+          targets: executionPayload.targets,
+          values: executionPayload.values,
+          signatures: executionPayload.signatures,
+          calldatas: executionPayload.calldatas,
+          functionArgsName: executionPayload.functionArgsName,
         },
       ],
       calculationOptions: 0,
@@ -486,6 +516,39 @@ export async function getLocalAgoraUserVotesForProposal(args: {
   return proposal.votes
     .filter((vote) => vote.voter.toLowerCase() === args.address.toLowerCase())
     .map((vote) => adaptVote(vote, proposal));
+}
+
+export async function getLocalAgoraNonVotersForProposal(args: {
+  proposalId: string;
+  pagination?: PaginationParams;
+}): Promise<PaginatedResult<any[]>> {
+  const [proposal, delegates] = await Promise.all([
+    getProposalById(args.proposalId),
+    buildDelegates(),
+  ]);
+
+  if (!proposal) {
+    return paginateArray([], args.pagination);
+  }
+
+  const votedAddresses = new Set(
+    proposal.votes.map((vote) => vote.voter.toLowerCase())
+  );
+
+  const nonVoters = delegates
+    .filter((delegate) => !votedAddresses.has(delegate.address.toLowerCase()))
+    .map((delegate) => ({
+      delegate: delegate.address,
+      voting_power: delegate.votingPower.total,
+      citizen_type: null,
+      voterMetadata: null,
+      twitter: delegate.statement?.twitter ?? null,
+      discord: delegate.statement?.discord ?? null,
+      warpcast: delegate.statement?.warpcast ?? null,
+    }))
+    .sort((a, b) => Number(BigInt(b.voting_power) - BigInt(a.voting_power)));
+
+  return paginateArray(nonVoters, args.pagination);
 }
 
 export async function getLocalAgoraVotableSupply(): Promise<string> {

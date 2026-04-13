@@ -13,7 +13,6 @@ import {
 } from "./types";
 import { getActiveDeploymentFile } from "./contracts";
 import { ensureAppSchema, query } from "./db";
-import { parseEther } from "viem";
 
 function serializeRecord<T extends Record<string, unknown>>(record: T): T {
   const entries = Object.entries(record).map(([key, value]) => {
@@ -55,12 +54,12 @@ function getDeploymentInitialFellows(): FellowRecord[] {
 
   return initialFellows.map((fellow) => {
     const normalizedMember = fellow.member.toLowerCase();
-    const monthlySalary = parseEther(fellow.monthlySalary).toString();
     return {
       id: normalizedMember,
       member: normalizedMember,
       active: true,
-      monthlySalary,
+      rank: fellow.rank ?? 1,
+      monthlySalary: "0",
       ratePerBlockWad: "0",
       lastAccruedBlock: null,
       unclaimedAmount: "0",
@@ -187,13 +186,13 @@ export async function getDonationSettings(): Promise<DonationSettingsRecord> {
     return rows[0]
       ? serializeRecord(rows[0])
       : {
-          id: "donation-controller",
-          minimumDonation: "1000000000000000000",
-          updatedAtBlock: "0",
-          updatedAtTimestamp: "0",
-          txHash: "",
-          updatedAt: new Date(0).toISOString(),
-        };
+        id: "donation-controller",
+        minimumDonation: "1000000000000000000",
+        updatedAtBlock: "0",
+        updatedAtTimestamp: "0",
+        txHash: "",
+        updatedAt: new Date(0).toISOString(),
+      };
   } catch (error) {
     const code =
       typeof error === "object" && error !== null && "code" in error
@@ -218,6 +217,7 @@ export async function getFellows(): Promise<FellowRecord[]> {
       id,
       member,
       active,
+      fellow_rank as "rank",
       monthly_salary as "monthlySalary",
       rate_per_block_wad as "ratePerBlockWad",
       last_accrued_block as "lastAccruedBlock",
@@ -392,6 +392,7 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
           member,
           amount,
           monthly_salary as "monthlySalary",
+          action_rank as "rank",
           raw_data as "rawData",
           created_at as "createdAt"
         from web3.proposal_actions

@@ -11,6 +11,7 @@ import RecentlyReleasedBanner from "@/components/shared/RecentlyReleasedBanner";
 import { DevTenantProvider } from "@/contexts/DevTenantContext";
 import { TenantSwitcher } from "@/components/DevTools/TenantSwitcher";
 import { getVibdaoNetworkStatuses } from "@/lib/vibdao/availability";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 import type { Metadata } from "next";
 
 declare global {
@@ -56,7 +57,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const isVibdaoLocalMode = process.env.VIBDAO_LOCAL_MODE === "true";
+  const isVibdaoLocalMode = isVibdaoLocalRuntimeEnabled();
+  const enableSpeedInsights = Boolean(process.env.VERCEL_ENV);
   const { ui } = Tenant.current();
   const miradorWebApiKey = process.env.MIRADOR_WEB_API_KEY;
   const vibdaoNetworkStatuses = isVibdaoLocalMode
@@ -179,7 +181,10 @@ export default async function RootLayout({
 
       <NuqsAdapter>
         <DevTenantProvider>
-          <ClientLayout miradorWebApiKey={miradorWebApiKey}>
+          <ClientLayout
+            enableSpeedInsights={enableSpeedInsights}
+            miradorWebApiKey={miradorWebApiKey}
+          >
             {isVibdaoLocalMode ? (
               content
             ) : (

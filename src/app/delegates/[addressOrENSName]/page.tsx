@@ -30,6 +30,7 @@ import DiscussionsContainerWrapper, {
 } from "@/components/Delegates/Discussions/DiscussionsContainerWrapper";
 import { DelegateStatement } from "@/app/api/common/delegates/delegate";
 import { getAddressClaims, getAddressDonations } from "@/lib/vibdao/data";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 import { PanelRow } from "@/components/Delegates/DelegateCard/DelegateCard";
 
 export const dynamic = "force-dynamic"; // needed for both app and e2e
@@ -105,7 +106,7 @@ export default async function Page({
   params: { addressOrENSName: string };
   searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  if (process.env.VIBDAO_LOCAL_MODE === "true") {
+  if (isVibdaoLocalRuntimeEnabled()) {
     const address = isAddress(addressOrENSName)
       ? addressOrENSName.toLowerCase()
       : addressOrENSName;

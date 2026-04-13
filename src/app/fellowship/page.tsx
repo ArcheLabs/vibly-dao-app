@@ -4,20 +4,22 @@ import {
   getSalaryClaims,
   getTreasuryTransfers,
 } from "@/lib/vibdao/data";
-import {
-  BadgeDollarSign,
-  Coins,
-  Landmark,
-  Users,
-  WalletCards,
-} from "lucide-react";
+import { BadgeDollarSign, Landmark, Users, WalletCards } from "lucide-react";
 import {
   formatDate,
   formatTokenAmount,
+  rankLabel,
   shortenAddress,
 } from "@/lib/vibdao/format";
 
 export const dynamic = "force-dynamic";
+
+const RANK_TIERS = [
+  { rank: 1, label: "I", salary: "500" },
+  { rank: 2, label: "II", salary: "1,000" },
+  { rank: 3, label: "III", salary: "5,000" },
+  { rank: 4, label: "IV", salary: "7,000" },
+];
 
 export default async function FellowshipPage() {
   const [fellows, claims, transfers] = await Promise.all([
@@ -31,22 +33,18 @@ export default async function FellowshipPage() {
     (sum, fellow) => sum + BigInt(fellow.claimableAmount),
     0n
   );
-  const totalMonthlySalary = fellows.reduce(
-    (sum, fellow) => sum + BigInt(fellow.monthlySalary),
-    0n
-  );
 
   return (
     <main className="max-w-[76rem] mx-auto mt-10 px-4 flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <PageHeader headerText="Fellowship" />
         <p className="text-secondary max-w-3xl">
-          Track fellow membership, monthly salary rates, claim history, and the
-          treasury transfers executed through governance.
+          Track fellow membership, rank tiers, claim history, and the treasury
+          transfers executed through governance.
         </p>
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-2xl border border-line bg-neutral shadow-newDefault p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
             <Users className="h-5 w-5 text-primary" />
@@ -59,20 +57,6 @@ export default async function FellowshipPage() {
           </div>
           <p className="mt-2 text-sm leading-6 text-secondary">
             Members currently eligible for salary release and governance duties.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-line bg-neutral shadow-newDefault p-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
-            <Coins className="h-5 w-5 text-primary" />
-          </div>
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
-            Monthly Payroll
-          </span>
-          <div className="mt-3 text-3xl font-semibold text-primary">
-            {formatTokenAmount(totalMonthlySalary)} DOT
-          </div>
-          <p className="mt-2 text-sm leading-6 text-secondary">
-            Current combined salary commitment across all fellow seats.
           </p>
         </div>
         <div className="rounded-2xl border border-line bg-neutral shadow-newDefault p-5">
@@ -94,57 +78,28 @@ export default async function FellowshipPage() {
       <section className="bg-neutral border border-line rounded-xl shadow-newDefault p-6">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
-                <Users className="h-5 w-5 text-primary" />
-              </div>
-              <h2 className="text-xl font-semibold text-primary">Fellows</h2>
-            </div>
+            <h2 className="text-xl font-semibold text-primary">Rank Tiers</h2>
             <p className="text-sm leading-6 text-secondary">
-              A live view of who is in the fellowship, what each member earns,
-              and how much has already unlocked.
+              Monthly payroll for each fellowship rank. Salary is fully
+              determined by rank and can be changed through governance.
             </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-secondary border-b border-line">
-                  <th className="py-2 pr-4">Member</th>
-                  <th className="py-2 pr-4">Status</th>
-                  <th className="py-2 pr-4">Monthly Salary</th>
-                  <th className="py-2 pr-4">Claimable</th>
-                  <th className="py-2">Rate / Block</th>
+                  <th className="py-2 pr-4">Rank</th>
+                  <th className="py-2">Monthly Salary (DOT)</th>
                 </tr>
               </thead>
               <tbody>
-                {fellows.map((fellow) => (
+                {RANK_TIERS.map((tier) => (
                   <tr
-                    key={fellow.id}
+                    key={tier.rank}
                     className="border-b border-line/60 transition-colors hover:bg-wash"
                   >
-                    <td className="py-3 pr-4">
-                      {shortenAddress(fellow.member)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          fellow.active
-                            ? "bg-green-50 text-green-700 border border-green-200"
-                            : "bg-slate-100 text-slate-600 border border-slate-200"
-                        }`}
-                      >
-                        {fellow.active ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td className="py-3 pr-4">
-                      {formatTokenAmount(fellow.monthlySalary)} DOT
-                    </td>
-                    <td className="py-3 pr-4">
-                      {formatTokenAmount(fellow.claimableAmount)} DOT
-                    </td>
-                    <td className="py-3">
-                      {formatTokenAmount(fellow.ratePerBlockWad)} DOT
-                    </td>
+                    <td className="py-3 pr-4 font-semibold">{tier.label}</td>
+                    <td className="py-3">{tier.salary}</td>
                   </tr>
                 ))}
               </tbody>
@@ -231,6 +186,64 @@ export default async function FellowshipPage() {
           </div>
         </section>
       </div>
+
+      <section className="bg-neutral border border-line rounded-xl shadow-newDefault p-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-line bg-wash">
+                <Users className="h-5 w-5 text-primary" />
+              </div>
+              <h2 className="text-xl font-semibold text-primary">Fellows</h2>
+            </div>
+            <p className="text-sm leading-6 text-secondary">
+              A live view of who is in the fellowship, their rank, and how much
+              has already unlocked.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-secondary border-b border-line">
+                  <th className="py-2 pr-4">Member</th>
+                  <th className="py-2 pr-4">Rank</th>
+                  <th className="py-2 pr-4">Status</th>
+                  <th className="py-2">Claimable</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fellows.map((fellow) => (
+                  <tr
+                    key={fellow.id}
+                    className="border-b border-line/60 transition-colors hover:bg-wash"
+                  >
+                    <td className="py-3 pr-4">
+                      {shortenAddress(fellow.member)}
+                    </td>
+                    <td className="py-3 pr-4 font-semibold">
+                      {fellow.active ? rankLabel(fellow.rank) : "—"}
+                    </td>
+                    <td className="py-3 pr-4">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          fellow.active
+                            ? "bg-green-50 text-green-700 border border-green-200"
+                            : "bg-slate-100 text-slate-600 border border-slate-200"
+                        }`}
+                      >
+                        {fellow.active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td className="py-3">
+                      {formatTokenAmount(fellow.claimableAmount)} DOT
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

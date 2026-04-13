@@ -1,5 +1,6 @@
 // Cast for more accurate arithmetic
 import Tenant from "@/lib/tenant/tenant";
+import { VIBDAO_NETWORKS } from "@/lib/vibdao/networks";
 import { Block } from "ethers";
 import { optimism, scroll } from "viem/chains";
 
@@ -34,6 +35,10 @@ export function blocksToSeconds(blocks: number): number {
 
 export function getSecondsPerBlock(chainId: number | undefined): number {
   switch (chainId) {
+    case VIBDAO_NETWORKS.paseo.chainId: // Polkadot Hub TestNet
+    case VIBDAO_NETWORKS.mainnet.chainId: // Polkadot Hub
+      return 6;
+
     case 10: // Optimism
     case 11155420: // Optimism sepolia
     case 8453: // Base Mainnet

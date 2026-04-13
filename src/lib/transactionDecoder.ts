@@ -29,6 +29,98 @@ interface DecodedParameter {
   };
 }
 
+type KnownSelectorDecoder = {
+  functionName: string;
+  inputs: Array<{ name: string; type: string }>;
+};
+
+const KNOWN_SELECTOR_DECODERS: Record<string, KnownSelectorDecoder> = {
+  "0xf8fb886f": {
+    functionName: "grantToken",
+    inputs: [
+      { name: "recipient", type: "address" },
+      { name: "amount", type: "uint256" },
+    ],
+  },
+  "0x44644e38": {
+    functionName: "addFellow",
+    inputs: [
+      { name: "member", type: "address" },
+      { name: "rank", type: "uint8" },
+    ],
+  },
+  "0xc5d6941b": {
+    functionName: "removeFellow",
+    inputs: [{ name: "member", type: "address" }],
+  },
+  "0xe326eba2": {
+    functionName: "promoteFellow",
+    inputs: [{ name: "member", type: "address" }],
+  },
+  "0x789ec38d": {
+    functionName: "demoteFellow",
+    inputs: [{ name: "member", type: "address" }],
+  },
+  "0x82d91746": {
+    functionName: "setRankSalary",
+    inputs: [
+      { name: "rank", type: "uint8" },
+      { name: "monthlySalary", type: "uint256" },
+    ],
+  },
+  "0xc6317247": {
+    functionName: "setMinimumDonation",
+    inputs: [{ name: "minimumDonation", type: "uint256" }],
+  },
+};
+
+export async function decodeWithKnownSelector(calldata: string): Promise<{
+  functionName: string;
+  parameters: Record<string, { type: string; value: string }>;
+} | null> {
+  const normalizedCalldata = calldata.startsWith("0x")
+    ? calldata.toLowerCase()
+    : `0x${calldata.toLowerCase()}`;
+
+  if (normalizedCalldata.length < 10) {
+    return null;
+  }
+
+  const selector = normalizedCalldata.slice(0, 10);
+  const decoder = KNOWN_SELECTOR_DECODERS[selector];
+  if (!decoder) {
+    return null;
+  }
+
+  try {
+    const data = `0x${normalizedCalldata.slice(10)}`;
+    const abiCoder = new ethers.AbiCoder();
+    const decoded = abiCoder.decode(
+      decoder.inputs.map((input) => input.type),
+      data
+    );
+
+    const parameters: Record<string, { type: string; value: string }> = {};
+
+    for (let i = 0; i < decoder.inputs.length; i++) {
+      const input = decoder.inputs[i];
+      const rawValue = decoded[i];
+      parameters[input.name] = {
+        type: input.type,
+        value:
+          typeof rawValue === "bigint" ? rawValue.toString() : String(rawValue),
+      };
+    }
+
+    return {
+      functionName: decoder.functionName,
+      parameters,
+    };
+  } catch {
+    return null;
+  }
+}
+
 // -----------------------------------------------------------------------------
 // Helpers for hex encoding/decoding, offsets, and formatting
 // -----------------------------------------------------------------------------
@@ -878,6 +970,16 @@ async function decodeEnhanced(
   };
 
   if (!etherscanApiKey) {
+    const knownDecoded = await decodeWithKnownSelector(calldata);
+    if (knownDecoded) {
+      return {
+        ...formattedOutput,
+        function: knownDecoded.functionName,
+        parameters: knownDecoded.parameters,
+        usedMethod: "known_selector",
+      };
+    }
+
     return {
       ...formattedOutput,
       usedMethod: "no-api-key",
@@ -1091,6 +1193,14 @@ async function decodeEnhanced(
     } catch (fallbackError) {
       console.error("Error in fallback/guessing methods:", fallbackError);
     }
+    const knownDecoded = await decodeWithKnownSelector(calldata);
+    if (knownDecoded) {
+      formattedOutput.function = knownDecoded.functionName;
+      formattedOutput.parameters = knownDecoded.parameters;
+      formattedOutput.usedMethod = "known_selector";
+      return formattedOutput;
+    }
+
     formattedOutput.usedMethod = "failed";
     return formattedOutput;
   } catch (error) {

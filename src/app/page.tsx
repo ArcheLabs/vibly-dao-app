@@ -4,10 +4,11 @@ import Tenant from "@/lib/tenant/tenant";
 import ProposalsHome from "@/components/Proposals/ProposalsHome";
 import ComingSoonPage from "@/app/coming-soon/page";
 import { getMetadataBaseUrl } from "@/app/lib/utils/metadata";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 import { redirect } from "next/navigation";
 
 export async function generateMetadata() {
-  if (process.env.VIBDAO_LOCAL_MODE === "true") {
+  if (isVibdaoLocalRuntimeEnabled()) {
     return {
       title: "Governance",
       description:
@@ -51,7 +52,7 @@ export async function generateMetadata() {
 }
 
 export default async function Home() {
-  if (process.env.VIBDAO_LOCAL_MODE === "true") {
+  if (isVibdaoLocalRuntimeEnabled()) {
     redirect("/proposals");
   }
 

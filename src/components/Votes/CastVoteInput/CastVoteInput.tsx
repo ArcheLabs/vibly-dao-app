@@ -447,6 +447,36 @@ export function SuccessMessage({
     newVote,
   });
 
+  const normalizedTimestamp = (() => {
+    if (timestamp instanceof Date) {
+      return timestamp;
+    }
+
+    if (typeof timestamp === "number") {
+      return new Date(
+        timestamp > 1_000_000_000_000 ? timestamp : timestamp * 1000
+      );
+    }
+
+    if (typeof timestamp === "string") {
+      const numericTimestamp = Number(timestamp);
+      if (Number.isFinite(numericTimestamp)) {
+        return new Date(
+          numericTimestamp > 1_000_000_000_000
+            ? numericTimestamp
+            : numericTimestamp * 1000
+        );
+      }
+
+      const parsedDate = new Date(timestamp);
+      if (!Number.isNaN(parsedDate.getTime())) {
+        return parsedDate;
+      }
+    }
+
+    return new Date();
+  })();
+
   return (
     <div
       className={cn(
@@ -465,7 +495,7 @@ export function SuccessMessage({
               endsIn: endsIn,
               blockNumber: blockNumber?.toString() || null,
               voteDate: timestamp
-                ? format(new Date(timestamp), "MMM d, yyyy h:mm a")
+                ? format(normalizedTimestamp, "MMM d, yyyy h:mm a")
                 : "",
               supportType: support || "ABSTAIN",
               voteReason: reason || "",
@@ -487,8 +517,12 @@ export function SuccessMessage({
         <span>Share your vote</span>
       </Button>
       <p className="text-[14px] font-bold text-secondary text-center mt-2">
-        You voted for this proposal {formatDistanceToNow(new Date(timestamp))}{" "}
-        ago
+        You voted for this proposal{" "}
+        {formatDistanceToNow(normalizedTimestamp, { addSuffix: true })}
+      </p>
+      <p className="text-xs text-secondary text-center mt-1">
+        This proposal only supports one onchain vote per wallet, so the vote
+        cannot be changed after submission.
       </p>
       <BlockScanUrls
         className="text-xs font-medium text-tertiary mx-auto pt-1"

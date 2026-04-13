@@ -25,7 +25,7 @@ type DeploymentFile = {
   params?: {
     initialFellows?: Array<{
       member: string;
-      monthlySalary: string;
+      rank: number;
     }>;
   };
 };

@@ -15,17 +15,19 @@ type VibdaoWalletStatsContextValue = {
   balance: bigint;
   votingPower: bigint;
   isFetching: boolean;
+  isPending: boolean;
 };
 
 const VibdaoWalletStatsContext = createContext<VibdaoWalletStatsContextValue>({
   balance: 0n,
   votingPower: 0n,
   isFetching: false,
+  isPending: false,
 });
 
 export function VibdaoWalletStatsProvider({ children }: PropsWithChildren) {
   const { address } = useAccount();
-  const { data, isFetching } = useVibdaoWalletStats(address);
+  const { data, isFetching, isPending } = useVibdaoWalletStats(address);
 
   const value = useMemo(
     () => ({
@@ -34,8 +36,10 @@ export function VibdaoWalletStatsProvider({ children }: PropsWithChildren) {
       votingPower: data?.votingPower ?? 0n,
       isFetching:
         isVibdaoLocalRuntimeEnabled() && Boolean(address) ? isFetching : false,
+      isPending:
+        isVibdaoLocalRuntimeEnabled() && Boolean(address) ? isPending : false,
     }),
-    [address, data?.balance, data?.votingPower, isFetching]
+    [address, data?.balance, data?.votingPower, isFetching, isPending]
   );
 
   return (

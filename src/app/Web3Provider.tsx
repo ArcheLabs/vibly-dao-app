@@ -87,9 +87,10 @@ export const config =
 
 const Web3Provider: FC<
   PropsWithChildren<{
+    enableSpeedInsights?: boolean;
     miradorWebApiKey?: string;
   }>
-> = ({ children, miradorWebApiKey }) => {
+> = ({ children, enableSpeedInsights = false, miradorWebApiKey }) => {
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
@@ -120,7 +121,7 @@ const Web3Provider: FC<
                   </PageContainer>
                 </ConnectButtonProvider>
                 {!shouldHideAgoraBranding && <Footer />}
-                <SpeedInsights />
+                {enableSpeedInsights ? <SpeedInsights /> : null}
               </body>
             </ConnectKitProvider>
           </SIWEProvider>

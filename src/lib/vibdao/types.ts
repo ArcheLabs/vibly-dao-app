@@ -34,6 +34,7 @@ export type FellowRecord = {
   id: string;
   member: string;
   active: boolean;
+  rank: number;
   monthlySalary: string;
   ratePerBlockWad: string;
   lastAccruedBlock: string | null;
@@ -91,6 +92,7 @@ export type ProposalActionRecord = {
   member: string | null;
   amount: string | null;
   monthlySalary: string | null;
+  rank: number | null;
   rawData: string;
   createdAt: string;
 };

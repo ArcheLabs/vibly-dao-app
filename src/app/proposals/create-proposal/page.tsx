@@ -6,12 +6,13 @@ import { fetchProposalTypes } from "@/app/api/common/proposals/getProposals";
 import { ProposalCreateForm } from "@/components/vibdao/ProposalCreateForm";
 import { UtilityNav } from "@/components/vibdao/UtilityNav";
 import { getClientContracts } from "@/lib/vibdao/contracts";
+import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 import PageHeader from "@/components/Layout/PageHeader/PageHeader";
 
 export const maxDuration = 120;
 
 export default async function CreateProposalPage() {
-  if (process.env.VIBDAO_LOCAL_MODE === "true") {
+  if (isVibdaoLocalRuntimeEnabled()) {
     const contracts = getClientContracts();
 
     return (

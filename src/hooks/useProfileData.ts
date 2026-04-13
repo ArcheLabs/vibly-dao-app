@@ -33,7 +33,7 @@ export const useProfileData = () => {
 
   return {
     address,
-    isFetching: isFetching || vibdaoWalletStats.isFetching,
+    isFetching: isFetching || vibdaoWalletStats.isPending,
     tokenBalance: isVibdaoLocalRuntimeEnabled()
       ? (vibdaoWalletStats?.balance ?? 0n)
       : tokenBalance,

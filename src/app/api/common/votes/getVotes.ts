@@ -26,6 +26,7 @@ import { unstable_cache } from "next/cache";
 import { ProposalType } from "@/lib/types";
 import { fetchProposalFromArchive } from "@/lib/archiveUtils";
 import {
+  getLocalAgoraNonVotersForProposal,
   getLocalAgoraUserVotesForProposal,
   getLocalAgoraVotesForProposal,
   isVibdaoLocalMode,
@@ -179,9 +180,9 @@ async function getVotesForDelegateForAddress({
         // Pass through proposal_type default if missing in archive mode
         let voteWithType = safeProposalType
           ? ({
-              ...(vote as any),
-              proposal_type: safeProposalType,
-            } as VotePayload)
+            ...(vote as any),
+            proposal_type: safeProposalType,
+          } as VotePayload)
           : (vote as VotePayload);
 
         let archiveTitle = "";
@@ -457,6 +458,13 @@ async function getVotersWhoHaveNotVotedForProposal({
   type?: VoterTypes["type"];
 }) {
   return withMetrics("getVotersWhoHaveNotVotedForProposal", async () => {
+    if (isVibdaoLocalMode()) {
+      return getLocalAgoraNonVotersForProposal({
+        proposalId,
+        pagination,
+      });
+    }
+
     const { namespace, contracts, slug } = Tenant.current();
 
     const eventsViewName =

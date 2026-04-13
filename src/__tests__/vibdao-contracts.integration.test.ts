@@ -320,7 +320,7 @@ describe("VibDAO Contract Integration", () => {
       const calldata = encodeFunctionData({
         abi: abis.payroll,
         functionName: "addFellow",
-        args: [charlie.address, parseEther("5")],
+        args: [charlie.address, 1],
       });
 
       const receipt = await write(
@@ -346,8 +346,8 @@ describe("VibDAO Contract Integration", () => {
 
       proposalId =
         typeof decoded.args === "object" &&
-        decoded.args !== null &&
-        "proposalId" in decoded.args
+          decoded.args !== null &&
+          "proposalId" in decoded.args
           ? (decoded.args as { proposalId: bigint }).proposalId
           : (decoded.args as bigint[])[0];
 
@@ -412,9 +412,10 @@ describe("VibDAO Contract Integration", () => {
     it("verifies addFellow took effect", async () => {
       const info = (await read(addresses.payroll, abis.payroll, "fellows", [
         charlie.address,
-      ])) as [boolean, bigint, bigint];
+      ])) as [boolean, number, bigint, bigint, bigint, bigint];
 
       expect(info[0]).toBe(true); // active
+      expect(info[1]).toBe(1); // rank
     });
   });
 
@@ -499,9 +500,9 @@ describe("VibDAO Contract Integration", () => {
       const data = encodeFunctionData({
         abi: abis.payroll,
         functionName: "addFellow",
-        args: [bob.address, parseEther("100")],
+        args: [bob.address, 1],
       });
-      expect(data.startsWith("0x3496298d")).toBe(true);
+      expect(data.startsWith("0x44644e38")).toBe(true);
     });
 
     it("encodes removeFellow", () => {
@@ -513,11 +514,11 @@ describe("VibDAO Contract Integration", () => {
       expect(data.length).toBeGreaterThan(10);
     });
 
-    it("encodes updateSalary", () => {
+    it("encodes promoteFellow", () => {
       const data = encodeFunctionData({
         abi: abis.payroll,
-        functionName: "updateSalary",
-        args: [bob.address, parseEther("200")],
+        functionName: "promoteFellow",
+        args: [bob.address],
       });
       expect(data.length).toBeGreaterThan(10);
     });

@@ -15,7 +15,9 @@ type ProposalType =
   | "GrantProposal"
   | "AddFellowProposal"
   | "RemoveFellowProposal"
-  | "UpdateSalaryProposal";
+  | "PromoteFellowProposal"
+  | "DemoteFellowProposal"
+  | "SetRankSalaryProposal";
 type ExtendedProposalType = ProposalType | "UpdateMinimumDonationProposal";
 
 type ProposalCreateFormProps = {
@@ -41,6 +43,7 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
     "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
   );
   const [amount, setAmount] = useState("25");
+  const [rank, setRank] = useState("1");
   const [salary, setSalary] = useState("120");
   const [minimumDonation, setMinimumDonation] = useState("1");
   const [description, setDescription] = useState("");
@@ -49,10 +52,12 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
   const showMember =
     proposalType === "AddFellowProposal" ||
     proposalType === "RemoveFellowProposal" ||
-    proposalType === "UpdateSalaryProposal";
-  const showSalary =
+    proposalType === "PromoteFellowProposal" ||
+    proposalType === "DemoteFellowProposal";
+  const showRank =
     proposalType === "AddFellowProposal" ||
-    proposalType === "UpdateSalaryProposal";
+    proposalType === "SetRankSalaryProposal";
+  const showSalary = proposalType === "SetRankSalaryProposal";
   const showGrantAmount = proposalType === "GrantProposal";
   const showMinimumDonation = proposalType === "UpdateMinimumDonationProposal";
 
@@ -85,6 +90,12 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
         return `Grant amount must be greater than 0 ${treasurySymbol}.`;
       }
     }
+    if (showRank) {
+      const parsedRank = Number(rank);
+      if (!Number.isInteger(parsedRank) || parsedRank < 1 || parsedRank > 4) {
+        return "Rank must be an integer between 1 and 4.";
+      }
+    }
     if (showSalary) {
       try {
         if (parseEther(salary) <= 0n) {
@@ -108,11 +119,13 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
     amount,
     member,
     minimumDonation,
+    rank,
     recipient,
     salary,
     showGrantAmount,
     showMember,
     showMinimumDonation,
+    showRank,
     showRecipient,
     showSalary,
     title,
@@ -139,7 +152,7 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
           calldata = encodeFunctionData({
             abi: contracts.abi.payroll,
             functionName: "addFellow",
-            args: [member as `0x${string}`, parseEther(salary)],
+            args: [member as `0x${string}`, Number(rank)],
           });
         } else if (proposalType === "RemoveFellowProposal") {
           target = contracts.addresses.payroll;
@@ -148,12 +161,26 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
             functionName: "removeFellow",
             args: [member as `0x${string}`],
           });
-        } else if (proposalType === "UpdateSalaryProposal") {
+        } else if (proposalType === "PromoteFellowProposal") {
           target = contracts.addresses.payroll;
           calldata = encodeFunctionData({
             abi: contracts.abi.payroll,
-            functionName: "updateSalary",
-            args: [member as `0x${string}`, parseEther(salary)],
+            functionName: "promoteFellow",
+            args: [member as `0x${string}`],
+          });
+        } else if (proposalType === "DemoteFellowProposal") {
+          target = contracts.addresses.payroll;
+          calldata = encodeFunctionData({
+            abi: contracts.abi.payroll,
+            functionName: "demoteFellow",
+            args: [member as `0x${string}`],
+          });
+        } else if (proposalType === "SetRankSalaryProposal") {
+          target = contracts.addresses.payroll;
+          calldata = encodeFunctionData({
+            abi: contracts.abi.payroll,
+            functionName: "setRankSalary",
+            args: [Number(rank), parseEther(salary)],
           });
         } else {
           target = contracts.addresses.donationController;
@@ -222,8 +249,14 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
               <option value="RemoveFellowProposal">
                 Remove Fellow Proposal
               </option>
-              <option value="UpdateSalaryProposal">
-                Update Salary Proposal
+              <option value="PromoteFellowProposal">
+                Promote Fellow Proposal
+              </option>
+              <option value="DemoteFellowProposal">
+                Demote Fellow Proposal
+              </option>
+              <option value="SetRankSalaryProposal">
+                Set Rank Salary Proposal
               </option>
               <option value="UpdateMinimumDonationProposal">
                 Update Minimum Donation Proposal
@@ -335,6 +368,24 @@ export function ProposalCreateForm({ contracts }: ProposalCreateFormProps) {
                 step="0.01"
                 className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
               />
+            </label>
+          ) : null}
+
+          {showRank ? (
+            <label className="flex flex-col gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
+                Rank (I–IV)
+              </span>
+              <select
+                value={rank}
+                onChange={(event) => setRank(event.target.value)}
+                className="border bg-wash border-line placeholder:text-tertiary text-primary p-3 rounded-lg w-full"
+              >
+                <option value="1">I — 500 DOT/month</option>
+                <option value="2">II — 1,000 DOT/month</option>
+                <option value="3">III — 5,000 DOT/month</option>
+                <option value="4">IV — 7,000 DOT/month</option>
+              </select>
             </label>
           ) : null}
 

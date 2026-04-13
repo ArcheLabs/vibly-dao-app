@@ -65,11 +65,33 @@ const makePrismaClient = (databaseUrl: string) => {
 };
 
 function createUnavailableClient(which: "WEB2" | "WEB3"): PrismaClient {
+  const msg = `${MISSING_DB_URLS_ERROR} (${which})`;
+
+  // Deep proxy: model property access returns another proxy whose
+  // method calls (.findMany, .$queryRawUnsafe, etc.) return a rejected
+  // Promise so that callers' try/catch or error boundaries handle the
+  // failure gracefully instead of crashing from a synchronous throw.
+  const methodProxy: unknown = new Proxy(() => {}, {
+    apply() {
+      return Promise.reject(new Error(msg));
+    },
+    get() {
+      return methodProxy;
+    },
+  });
+
   return new Proxy(
     {},
     {
-      get() {
-        throw new Error(`${MISSING_DB_URLS_ERROR} (${which})`);
+      get(_target, prop) {
+        if (
+          prop === Symbol.toPrimitive ||
+          prop === Symbol.toStringTag ||
+          prop === "then" // prevent being treated as a thenable
+        ) {
+          return undefined;
+        }
+        return methodProxy;
       },
     }
   ) as PrismaClient;
