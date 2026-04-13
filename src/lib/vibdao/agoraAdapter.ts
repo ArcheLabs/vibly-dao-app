@@ -177,7 +177,7 @@ function adaptProposal(proposal: ProposalRecord): Proposal {
     startBlock: proposal.snapshotBlock,
     endTime: estimateEndTime(proposal),
     endBlock: proposal.deadlineBlock,
-    cancelledTime: null,
+    cancelledTime: toDateFromSeconds(proposal.cancelledAt),
     executedTime: toDateFromSeconds(proposal.executedAt),
     executedBlock: proposal.executedAt,
     queuedTime: toDateFromSeconds(proposal.queuedAt),

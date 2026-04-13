@@ -361,6 +361,7 @@ export async function getProposals(limit = 50): Promise<ProposalRecord[]> {
         queued_at as "queuedAt",
         eta,
         executed_at as "executedAt",
+        cancelled_at as "cancelledAt",
         operation_id as "operationId",
         state,
         for_votes as "forVotes",

@@ -122,6 +122,7 @@ export type ProposalRecord = {
   queuedAt: string | null;
   eta: string | null;
   executedAt: string | null;
+  cancelledAt: string | null;
   operationId: string | null;
   state: string;
   forVotes: string;

@@ -3,24 +3,22 @@
   "sourceName": "src/interfaces/ITreasuryVault.sol",
   "abi": [
     {
+      "type": "function",
+      "name": "paySalary",
       "inputs": [
         {
-          "internalType": "address",
           "name": "recipient",
-          "type": "address"
+          "type": "address",
+          "internalType": "address"
         },
         {
-          "internalType": "uint256",
           "name": "amount",
-          "type": "uint256"
+          "type": "uint256",
+          "internalType": "uint256"
         }
       ],
-      "name": "paySalary",
       "outputs": [],
-      "stateMutability": "nonpayable",
-      "type": "function"
+      "stateMutability": "nonpayable"
     }
-  ],
-  "bytecode": null,
-  "deployedBytecode": null
+  ]
 }
