@@ -4,6 +4,8 @@ import {
   getSalaryClaims,
   getTreasuryTransfers,
 } from "@/lib/vibdao/data";
+import { getClientContracts } from "@/lib/vibdao/contracts";
+import { createPublicClient, http } from "viem";
 import { BadgeDollarSign, Landmark, Users, WalletCards } from "lucide-react";
 import {
   formatDate,
@@ -21,11 +23,36 @@ const RANK_TIERS = [
   { rank: 4, label: "IV", salary: "7,000" },
 ];
 
+async function readTreasuryBalance(): Promise<bigint | null> {
+  try {
+    const contracts = getClientContracts();
+    const client = createPublicClient({
+      transport: http(contracts.rpcUrl),
+    });
+    if (contracts.donationAsset.type === "native") {
+      return await client.getBalance({
+        address: contracts.addresses.treasury,
+      });
+    }
+    const dotAddress = contracts.addresses.dot;
+    if (!dotAddress) return null;
+    return (await client.readContract({
+      address: dotAddress,
+      abi: contracts.abi.dot,
+      functionName: "balanceOf",
+      args: [contracts.addresses.treasury],
+    })) as bigint;
+  } catch {
+    return null;
+  }
+}
+
 export default async function FellowshipPage() {
-  const [fellows, claims, transfers] = await Promise.all([
+  const [fellows, claims, transfers, treasuryBalance] = await Promise.all([
     getFellows(),
     getSalaryClaims(20),
     getTreasuryTransfers(20),
+    readTreasuryBalance(),
   ]);
 
   const activeFellows = fellows.filter((fellow) => fellow.active).length;
@@ -33,6 +60,10 @@ export default async function FellowshipPage() {
     (sum, fellow) => sum + BigInt(fellow.claimableAmount),
     0n
   );
+  const displayClaimable =
+    treasuryBalance !== null && totalClaimable > treasuryBalance
+      ? treasuryBalance
+      : totalClaimable;
 
   return (
     <main className="max-w-[76rem] mx-auto mt-10 px-4 flex flex-col gap-6">
@@ -67,7 +98,7 @@ export default async function FellowshipPage() {
             Claimable Now
           </span>
           <div className="mt-3 text-3xl font-semibold text-primary">
-            {formatTokenAmount(totalClaimable)} DOT
+            {formatTokenAmount(displayClaimable)} DOT
           </div>
           <p className="mt-2 text-sm leading-6 text-secondary">
             Salary currently released onchain and ready to be claimed.

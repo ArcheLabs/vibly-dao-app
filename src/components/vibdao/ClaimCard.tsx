@@ -22,6 +22,7 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
     contracts.rpcUrl
   );
   const [claimable, setClaimable] = useState<string>("0");
+  const [treasuryBalance, setTreasuryBalance] = useState<bigint | null>(null);
   const [isActiveFellow, setIsActiveFellow] = useState(false);
   const [message, setMessage] = useState<{
     text: string;
@@ -33,6 +34,19 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
     if (!wallet.account) return;
 
     const publicClient = getPublicClient(contracts.chainId, contracts.rpcUrl);
+    const isNative = contracts.donationAsset.type === "native";
+    const dotAddress = contracts.addresses.dot;
+
+    const treasuryBalancePromise = isNative
+      ? publicClient.getBalance({ address: contracts.addresses.treasury })
+      : dotAddress
+        ? (publicClient.readContract({
+            address: dotAddress,
+            abi: contracts.abi.dot,
+            functionName: "balanceOf",
+            args: [contracts.addresses.treasury],
+          }) as Promise<bigint>)
+        : Promise.resolve(null as bigint | null);
 
     void Promise.all([
       publicClient.readContract({
@@ -47,9 +61,11 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
         functionName: "fellows",
         args: [wallet.account],
       }),
+      treasuryBalancePromise,
     ])
-      .then(([claimableAmount, fellow]) => {
+      .then(([claimableAmount, fellow, tBal]) => {
         setClaimable((claimableAmount as bigint).toString());
+        setTreasuryBalance(tBal);
         const [active] = fellow as readonly [
           boolean,
           bigint,
@@ -81,26 +97,49 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
         toast(
           `Your ${salarySymbol} claim will appear in the activity feed after the indexer syncs the latest block.`
         );
-        const [claimableAmount, fellow] = await Promise.all([
-          getPublicClient(contracts.chainId, contracts.rpcUrl).readContract({
+        const pc = getPublicClient(contracts.chainId, contracts.rpcUrl);
+        const isNative = contracts.donationAsset.type === "native";
+        const dotAddress = contracts.addresses.dot;
+
+        const tBalPromise = isNative
+          ? pc.getBalance({ address: contracts.addresses.treasury })
+          : dotAddress
+            ? (pc.readContract({
+                address: dotAddress,
+                abi: contracts.abi.dot,
+                functionName: "balanceOf",
+                args: [contracts.addresses.treasury],
+              }) as Promise<bigint>)
+            : Promise.resolve(null as bigint | null);
+
+        const [claimableAmount, fellow, tBal] = await Promise.all([
+          pc.readContract({
             address: contracts.addresses.payroll,
             abi: contracts.abi.payroll,
             functionName: "claimable",
             args: [wallet.account as `0x${string}`],
           }),
-          getPublicClient(contracts.chainId, contracts.rpcUrl).readContract({
+          pc.readContract({
             address: contracts.addresses.payroll,
             abi: contracts.abi.payroll,
             functionName: "fellows",
             args: [wallet.account as `0x${string}`],
           }),
+          tBalPromise,
         ]);
         setClaimable((claimableAmount as bigint).toString());
+        setTreasuryBalance(tBal);
         setIsActiveFellow(Boolean((fellow as readonly [boolean])[0]));
         router.refresh();
       },
     });
   };
+
+  const displayClaimable = (() => {
+    if (treasuryBalance === null) return claimable;
+    const c = BigInt(claimable);
+    return c > treasuryBalance ? treasuryBalance.toString() : claimable;
+  })();
 
   return (
     <div className="flex flex-col gap-5">
@@ -119,7 +158,7 @@ export function ClaimCard({ contracts }: ClaimCardProps) {
             Claimable {salarySymbol}
           </span>
           <strong className="text-lg font-semibold text-primary">
-            {formatTokenAmount(claimable)}
+            {formatTokenAmount(displayClaimable)}
           </strong>
         </div>
         <UpdatedButton
