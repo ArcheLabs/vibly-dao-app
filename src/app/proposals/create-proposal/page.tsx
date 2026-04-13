@@ -4,7 +4,6 @@ import Tenant from "@/lib/tenant/tenant";
 import CreateProposalFormClient from "./CreateProposalFormClient";
 import { fetchProposalTypes } from "@/app/api/common/proposals/getProposals";
 import { ProposalCreateForm } from "@/components/vibdao/ProposalCreateForm";
-import { UtilityNav } from "@/components/vibdao/UtilityNav";
 import { getClientContracts } from "@/lib/vibdao/contracts";
 import { isVibdaoLocalRuntimeEnabled } from "@/lib/vibdao/runtime";
 import PageHeader from "@/components/Layout/PageHeader/PageHeader";
@@ -24,7 +23,6 @@ export default async function CreateProposalPage() {
             salary, and minimum donation proposals.
           </p>
         </div>
-        <UtilityNav />
         <div className="bg-neutral border border-line rounded-xl shadow-newDefault p-6">
           <ProposalCreateForm contracts={contracts} />
         </div>
