@@ -352,6 +352,17 @@ function VoteSubmitButton({
     );
   }
 
+  const hasVotingPower =
+    !!vpToDisplay && vpToDisplay !== "0" && vpToDisplay !== "0.00";
+
+  if (!hasVotingPower) {
+    return (
+      <div className="pt-3">
+        <DisabledVoteButton reason="You have no voting power for this proposal" />
+      </div>
+    );
+  }
+
   return (
     <div className="pt-3">
       <SubmitButton onClick={write} disabled={!supportType}>
