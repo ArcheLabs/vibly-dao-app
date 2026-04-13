@@ -15,12 +15,14 @@ export async function getVotesChart({
     const proposal = await getProposalById(proposalId);
     if (!proposal) return [];
 
-    return proposal.votes.map((vote) => ({
-      voter: vote.voter,
-      support: vote.support,
-      weight: vote.weight,
-      block_number: Number(vote.blockNumber),
-    }));
+    return proposal.votes
+      .map((vote) => ({
+        voter: vote.voter,
+        support: vote.support,
+        weight: vote.weight,
+        block_number: Number(vote.blockNumber),
+      }))
+      .sort((a, b) => a.block_number - b.block_number);
   }
 
   const { namespace, contracts, ui } = Tenant.current();

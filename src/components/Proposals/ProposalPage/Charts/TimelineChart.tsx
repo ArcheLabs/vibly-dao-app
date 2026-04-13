@@ -25,7 +25,7 @@ import { ChartVote } from "@/lib/types";
 import { getHumanBlockTime } from "@/lib/blockTimes";
 import { Block } from "ethers";
 import { useLatestBlock } from "@/hooks/useLatestBlock";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { ChartSkeleton } from "@/components/Proposals/ProposalPage/ProposalChart/ProposalChart";
 import { isProposalCreatedBeforeUpgradeCheck } from "@/lib/proposalUtils";
 const { token, ui, contracts } = Tenant.current();
@@ -53,7 +53,6 @@ type RangeProposalType = {
 
 export const TimelineChart = ({ votes, proposal }: Props) => {
   const { data: block } = useLatestBlock({ enabled: true });
-  const [chartData, setChartData] = useState<ChartData[] | null>(null);
 
   const isProposalCreatedBeforeUpgrade =
     isProposalCreatedBeforeUpgradeCheck(proposal);
@@ -103,44 +102,44 @@ export const TimelineChart = ({ votes, proposal }: Props) => {
     stackIds.abstain = "3";
   }
 
-  useEffect(() => {
-    if (block && !chartData) {
-      const transformedData = transformVotesToChartData({
-        votes: votes,
-        block,
-        proposalType: proposal.proposalType ?? undefined,
-        governorType: contracts.governorType,
-      });
-      const lastPoint = transformedData[transformedData.length - 1];
-      const safeLastPoint = lastPoint ?? {
+  const chartData = useMemo(() => {
+    if (!block) return null;
+
+    const transformedData = transformVotesToChartData({
+      votes: votes,
+      block,
+      proposalType: proposal.proposalType ?? undefined,
+      governorType: contracts.governorType,
+    });
+    const lastPoint = transformedData[transformedData.length - 1];
+    const safeLastPoint = lastPoint ?? {
+      for: 0,
+      against: 0,
+      abstain: 0,
+      total: 0,
+      quorumTotal: 0,
+    };
+
+    return [
+      {
+        timestamp: proposal.startTime,
         for: 0,
         against: 0,
         abstain: 0,
         total: 0,
         quorumTotal: 0,
-      };
-
-      setChartData([
-        {
-          timestamp: proposal.startTime,
-          for: 0,
-          against: 0,
-          abstain: 0,
-          total: 0,
-          quorumTotal: 0,
-        },
-        ...transformedData,
-        {
-          timestamp: proposal.endTime,
-          for: safeLastPoint.for ?? 0,
-          abstain: safeLastPoint.abstain ?? 0,
-          against: safeLastPoint.against ?? 0,
-          total: safeLastPoint.total ?? 0,
-          quorumTotal: safeLastPoint.quorumTotal ?? 0,
-        },
-      ]);
-    }
-  }, [block, chartData]);
+      },
+      ...transformedData,
+      {
+        timestamp: proposal.endTime,
+        for: safeLastPoint.for ?? 0,
+        abstain: safeLastPoint.abstain ?? 0,
+        against: safeLastPoint.against ?? 0,
+        total: safeLastPoint.total ?? 0,
+        quorumTotal: safeLastPoint.quorumTotal ?? 0,
+      },
+    ];
+  }, [block, votes, proposal]);
 
   if (!chartData || !block) return <ChartSkeleton />;
 
@@ -186,9 +185,9 @@ export const TimelineChart = ({ votes, proposal }: Props) => {
                 const quorumValue = proposal.quorum
                   ? +proposal.quorum.toString()
                   : 0;
-                const maxQuorumTotal = Math.max(
-                  ...chartData.map((d) => d.quorumTotal ?? 0)
-                );
+                const quorumTotals = chartData.map((d) => d.quorumTotal ?? 0);
+                const maxQuorumTotal =
+                  quorumTotals.length > 0 ? Math.max(...quorumTotals) : 0;
                 const maxValue = Math.max(maxQuorumTotal, quorumValue);
 
                 if (maxValue <= 1) {
@@ -204,8 +203,9 @@ export const TimelineChart = ({ votes, proposal }: Props) => {
               const quorumValue = proposal.quorum
                 ? +proposal.quorum.toString()
                 : 0;
+              const quorumTotals = chartData.map((d) => d.quorumTotal ?? 0);
               const maxValue = Math.max(
-                Math.max(...chartData.map((d) => d.quorumTotal ?? 0)),
+                quorumTotals.length > 0 ? Math.max(...quorumTotals) : 0,
                 quorumValue
               );
 
