@@ -311,6 +311,15 @@ export const ProfileDropDownContent = ({
                 </Link>
               </>
             )}
+            {isVibdaoLocalRuntimeEnabled() && (
+              <Link
+                href="/claim"
+                onClick={handleCloseDrawer}
+                className="self-stretch h-12 pl-4 flex text-secondary items-center hover:bg-neutral hover:font-bold hover:rounded-md"
+              >
+                Claim Salary
+              </Link>
+            )}
             {ui.toggle("notifications")?.enabled && (
               <Link
                 href={`/notification-preferences`}

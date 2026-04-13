@@ -138,17 +138,6 @@ export default function Navbar({ isVibdaoLocalMode = false }) {
           >
             Fellows
           </HeaderLink>
-          <HeaderLink
-            ref={(el) => {
-              linkRefs.current.claim = el;
-            }}
-            href="/claim"
-            prefetch={localPrefetch}
-            isActive={activeNavItem === "claim"}
-            onClick={() => handleNavClick("claim")}
-          >
-            Claim
-          </HeaderLink>
         </>
       )}
 

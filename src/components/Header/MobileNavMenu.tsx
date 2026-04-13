@@ -106,12 +106,6 @@ export function MobileNavMenu({
             target: "_self",
             isActive: pathname.includes("fellowship"),
           },
-          {
-            name: "Claim",
-            href: "/claim",
-            target: "_self",
-            isActive: pathname.includes("claim"),
-          },
         ]
       : []),
     ...(!isVibdaoLocalMode && hasDelegates
