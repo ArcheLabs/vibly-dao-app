@@ -10,6 +10,7 @@ import {
   supportLabel,
   titleCase,
 } from "@/lib/vibdao/format";
+import { GrantClaimBanner } from "@/components/vibdao/GrantClaimBanner";
 import { ProposalActionBar } from "@/components/vibdao/ProposalActionBar";
 
 export const dynamic = "force-dynamic";
@@ -203,6 +204,9 @@ export default async function ProposalDetailPage({
           <p className="muted">No decoded actions available.</p>
         )}
       </div>
+
+      {/* Grant Claim Banner */}
+      <GrantClaimBanner proposal={proposal} contracts={contracts} />
 
       {/* Voting Summary */}
       <div className="panel">
